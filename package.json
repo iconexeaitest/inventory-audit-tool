@@ -10,17 +10,21 @@
     "test": "node --test",
     "test:e2e": "playwright test",
     "capture:help": "node scripts/capture-help.js",
+    "fixtures:generate": "node scripts/generate-test-workbooks.js",
     "docs:generate": "node scripts/generate-docs.js",
+    "test-results:generate": "node scripts/generate-test-results.js",
     "tauri": "tauri"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tauri-apps/cli": "^2.0.0",
     "docx": "^9.22.0",
-    "vite": "^6.0.0"
+    "vite": "^6.0.0",
+    "write-excel-file": "^4.1.24"
   },
   "dependencies": {
     "@fontsource/montserrat": "^6.0.1",
-    "@fontsource/open-sans": "^6.0.1"
+    "@fontsource/open-sans": "^6.0.1",
+    "read-excel-file": "^9.3.34"
   }
 }

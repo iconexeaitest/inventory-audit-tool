@@ -346,7 +346,7 @@ fn make_context(goal: &str, workspace: &Workspace) -> Result<String, String> {
     let portfolio = analyze_portfolio(&workspace.items);
     let evidence = json!({
         "goal": goal.trim(),
-        "currencyConvention": "USD display convention; source currency is not inferred",
+        "currencyConvention": "Currency is not specified; do not infer or add a currency symbol.",
         "portfolio": {
             "closingValue": portfolio.closing_value,
             "potentialWriteDown": portfolio.potential_write_down,

@@ -2,18 +2,18 @@
   "use strict";
 
   const aliases = {
-    sku: ["sku", "item code", "product code", "stock code", "item number"],
-    description: ["description", "item", "product", "name", "item description"],
-    quantity: ["quantity", "qty", "qty on hand", "closing quantity", "stock quantity"],
-    unitCost: ["unit cost", "unit_cost", "cost per unit", "average cost", "unit price"],
-    nrvPerUnit: ["nrv", "nrv per unit", "net realizable value", "selling price"],
-    openingQuantity: ["opening quantity", "opening_quantity", "opening qty", "opening stock"],
+    sku: ["sku", "item code", "product code", "product sku", "stock code", "item number", "material code", "material number", "item id"],
+    description: ["description", "item", "product", "name", "item description", "product description", "material description"],
+    quantity: ["quantity", "qty", "qty on hand", "closing quantity", "closing stock qty", "closing stock quantity", "stock quantity", "stock on hand", "ending quantity"],
+    unitCost: ["unit cost", "unit_cost", "cost per unit", "average cost", "avg cost", "average unit cost", "standard cost", "unit price", "cost per item"],
+    nrvPerUnit: ["nrv", "nrv per unit", "nrv/unit", "net realizable value", "net realizable value per unit", "selling price"],
+    openingQuantity: ["opening quantity", "opening_quantity", "opening qty", "opening stock", "opening stock qty"],
     openingValue: ["opening inventory value", "opening value", "opening stock value"],
     cogs: ["cogs", "cost of goods sold"],
     ageDays: ["age days", "age_days", "days in stock", "inventory age"],
-    physicalQuantity: ["physical quantity", "physical_quantity", "counted quantity", "count quantity"],
-    category: ["category", "class", "product category"],
-    location: ["location", "warehouse", "site"],
+    physicalQuantity: ["physical quantity", "physical_quantity", "physical count", "counted quantity", "count quantity"],
+    category: ["category", "class", "product category", "material type", "stock class"],
+    location: ["location", "warehouse", "site", "storage area", "warehouse location"],
     supplier: ["supplier", "vendor"],
   };
 
@@ -40,6 +40,67 @@
       ageDays: numberOrNull(row.ageDays),
       physicalQuantity: numberOrNull(row.physicalQuantity),
     };
+  }
+
+  function normalizeHeader(value) {
+    return String(value ?? "").toLowerCase().replace(/[_\s]+/g, " ").trim();
+  }
+
+  const canonicalHeaders = new Map();
+  Object.entries(aliases).forEach(([field, names]) => {
+    names.forEach((name) => canonicalHeaders.set(normalizeHeader(name), field));
+  });
+  const requiredFields = ["sku", "description", "quantity", "unitCost"];
+
+  function findHeaderRow(rows) {
+    const scanLength = Math.min(rows.length, 30);
+    for (let rowIndex = 0; rowIndex < scanLength; rowIndex += 1) {
+      const indexes = new Map();
+      (rows[rowIndex] || []).forEach((header, columnIndex) => {
+        const field = canonicalHeaders.get(normalizeHeader(header));
+        if (field && !indexes.has(field)) indexes.set(field, columnIndex);
+      });
+      if (requiredFields.every((field) => indexes.has(field))) return { rowIndex, indexes };
+    }
+    return null;
+  }
+
+  function hasRequiredHeaders(rows) {
+    return Array.isArray(rows) && findHeaderRow(rows) !== null;
+  }
+
+  function parseRows(rows, source = "Inventory") {
+    if (!Array.isArray(rows)) throw new Error(`${source}: the worksheet data is invalid.`);
+    const header = findHeaderRow(rows);
+    if (!header) {
+      throw new Error(`${source}: required columns (SKU, description, quantity, and unit cost) were not found in the first 30 rows.`);
+    }
+    const items = [];
+    rows.forEach((cells, rowIndex) => {
+      if (rowIndex <= header.rowIndex) return;
+      const raw = {};
+      let hasMappedData = false;
+      header.indexes.forEach((columnIndex, field) => {
+        const value = cells?.[columnIndex] ?? "";
+        raw[field] = value;
+        if (String(value).trim() !== "") hasMappedData = true;
+      });
+      if (!hasMappedData) return;
+
+      const item = normalizeItem(raw);
+      const rowNumber = rowIndex + 1;
+      if (!item.sku || !item.description) {
+        throw new Error(`${source}, row ${rowNumber}: SKU and description are required.`);
+      }
+      if (item.quantity === null || item.unitCost === null) {
+        throw new Error(`${source}, row ${rowNumber}: quantity and unit cost must be valid numbers.`);
+      }
+      items.push(item);
+    });
+    if (items.length === 0) {
+      throw new Error(`${source}: header found on row ${header.rowIndex + 1}, but no inventory rows were found.`);
+    }
+    return items;
   }
 
   function parseCSV(text) {
@@ -72,34 +133,7 @@
     if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
     row.push(cell);
     if (row.some((value) => value.trim() !== "")) rows.push(row);
-    if (rows.length < 2) throw new Error("The CSV needs a header row and at least one item.");
-
-    const canonical = new Map();
-    Object.entries(aliases).forEach(([field, names]) => {
-      names.forEach((name) => canonical.set(name.toLowerCase().replace(/[_\s]+/g, " ").trim(), field));
-    });
-    const indexes = new Map();
-    rows[0].forEach((header, index) => {
-      const field = canonical.get(header.toLowerCase().replace(/[_\s]+/g, " ").trim());
-      if (field) indexes.set(field, index);
-    });
-    ["sku", "description", "quantity", "unitCost"].forEach((field) => {
-      if (!indexes.has(field)) throw new Error(`Required column missing: ${field === "unitCost" ? "unit cost" : field}.`);
-    });
-
-    const items = rows.slice(1).map((cells, index) => {
-      const raw = {};
-      indexes.forEach((columnIndex, field) => {
-        raw[field] = cells[columnIndex] || "";
-      });
-      const item = normalizeItem(raw);
-      if (!item.sku || !item.description) throw new Error(`Row ${index + 2}: SKU and description are required.`);
-      if (item.quantity === null || item.unitCost === null) {
-        throw new Error(`Row ${index + 2}: quantity and unit cost must be valid numbers.`);
-      }
-      return item;
-    });
-    return items;
+    return parseRows(rows, "CSV");
   }
 
   function analyzeItem(item) {
@@ -151,6 +185,6 @@
     };
   }
 
-  root.AuditCore = { analyzeItem, analyzePortfolio, normalizeItem, parseCSV };
+  root.AuditCore = { analyzeItem, analyzePortfolio, hasRequiredHeaders, normalizeItem, parseCSV, parseRows };
   if (typeof module !== "undefined" && module.exports) module.exports = root.AuditCore;
 })(typeof globalThis !== "undefined" ? globalThis : this);

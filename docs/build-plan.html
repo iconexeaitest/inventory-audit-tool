@@ -29,7 +29,7 @@
 <body>
   <h1>Stocktake — Product requirements and build tracker</h1>
   <p class="meta">Document type: SRS + FRS + acceptance plan + build status · Version 0.2 · Updated 2026-12-30</p>
-  <p class="callout"><strong>Status:</strong> browser workflow and initial Rust/Tauri implementation are in progress. Rust source and tests are present; the Windows x64 installer has not yet been built or verified. A check mark is not a substitute for engagement-team validation.</p>
+  <p class="callout"><strong>Status:</strong> 6 JavaScript unit tests, 11 Rust tests, 8 browser end-to-end tests, the frontend build, and the Docker preview health check have passed. The native Rust/Tauri development build completed successfully after a disk-space-limited linker failure; no Windows x64 installer has been built or verified. A check mark is not a substitute for engagement-team validation.</p>
 
   <h2>1. Product objective (SRS)</h2>
   <p>Stocktake is a local-first inventory audit preparation workbench. It ingests structured client listings and labeled text, normalizes fields into an item model, calculates deterministic inventory metrics, tracks clarification responses, and prepares reviewable findings. AI output is draft assistance only. It must not change inventory, clear observations, or issue an audit opinion without an explicit user action.</p>
@@ -45,16 +45,16 @@
   <table>
     <thead><tr><th>ID</th><th>Requirement</th><th>Acceptance evidence / KPI</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>FR-01</td><td>Import a template-aligned inventory listing and normalize SKU, description, quantity, cost, NRV, opening value, COGS, age, count, category, location, and supplier.</td><td>CSV aliases parse; missing required columns and invalid numbers are rejected with row-specific errors.</td><td class="status progress">In progress</td></tr>
-      <tr><td>FR-02</td><td>Accept structured JSON and labeled plain text in addition to CSV; preserve numeric values and reject ambiguous/missing required fields.</td><td>Valid import test cases pass; malformed inputs fail explicitly. XLSX/PDF/DOCX intake remains a tracked gap.</td><td class="status progress">Partial</td></tr>
-      <tr><td>FR-03</td><td>Calculate stock value, NRV shortfall, inventory turnover, days in inventory, count variance, and negative/aged/NRV review signals.</td><td>Deterministic unit tests match formulas and thresholds; source currency is never inferred.</td><td class="status progress">Core implemented; parity tests pending</td></tr>
-      <tr><td>FR-04</td><td>Prepare an observation sheet and retain client clarification notes/status by SKU.</td><td>Save/reload preserves notes; clearing a status does not suppress an underlying flag.</td><td class="status progress">Browser flow present; desktop persistence verification pending</td></tr>
-      <tr><td>FR-05</td><td>Provide learning/context, deterministic audit, review, and report-drafting roles under a bounded agent harness, with security checks, guardrails, and evaluation.</td><td>Fixed two-call model sequence; no model tool execution or direct writes; output is bounded and marked for human review.</td><td class="status progress">Initial guarded workflow implemented; validation pending</td></tr>
+      <tr><td>FR-01</td><td>Import CSV and XLSX inventory listings and normalize SKU, description, quantity, cost, NRV, opening value, COGS, age, count, category, location, and supplier.</td><td>CSV aliases parse; XLSX scans worksheets and up to 30 rows for required headers; missing fields and invalid values fail explicitly.</td><td class="status done">Implemented; organized and multi-sheet workbook cases pass</td></tr>
+      <tr><td>FR-02</td><td>Accept structured JSON and labeled plain text in addition to CSV/XLSX; preserve numeric values and reject ambiguous/missing required fields.</td><td>Valid imports pass; malformed inputs fail explicitly. Legacy XLS, PDF/DOCX, and OCR remain unsupported.</td><td class="status done">Browser and desktop UI intake paths implemented; parser validation tests pass</td></tr>
+      <tr><td>FR-03</td><td>Calculate stock value, NRV shortfall, inventory turnover, days in inventory, count variance, and negative/aged/NRV review signals.</td><td>Deterministic unit tests match formulas and thresholds; source currency is never inferred.</td><td class="status progress">Rust and browser tests pass; cross-engine parity review pending</td></tr>
+      <tr><td>FR-04</td><td>Prepare an observation sheet and retain client clarification notes/status by SKU.</td><td>Save/reload preserves notes; clearing a status does not suppress an underlying flag.</td><td class="status progress">Browser workflow present; native desktop persistence review pending</td></tr>
+      <tr><td>FR-05</td><td>Provide learning/context, deterministic audit, review, and report-drafting roles under a bounded agent harness, with security checks, guardrails, and evaluation.</td><td>Fixed two-call model sequence; no model tool execution or direct writes; output is bounded and marked for human review.</td><td class="status progress">Bounded review/report workflow and guard checks implemented; provider integration pending</td></tr>
       <tr><td>FR-06</td><td>Keep BYO model and MCP credentials out of browser storage; allow configured HTTPS endpoints and an explicit MCP connection check.</td><td>Windows Credential Manager storage; blank settings responses never return a key; non-HTTPS remote endpoints are rejected.</td><td class="status progress">Implementation present; Windows build/test pending</td></tr>
-      <tr><td>FR-07</td><td>Expose read-only inventory summary and review flags as local MCP tools.</td><td>stdio initialize/tools-list/tools-call protocol checks; tools cannot write workspace data.</td><td class="status progress">Initial server present; protocol interoperability pending</td></tr>
-      <tr><td>FR-08</td><td>Export summary and item-level findings as XLSX and DOCX.</td><td>Both documents open as valid Office files and reconcile to deterministic metrics.</td><td class="status progress">Implementation present; generation tests pending</td></tr>
-      <tr><td>FR-09</td><td>Provide an in-app help menu with screenshot walkthroughs and a DOCX user guide/test report.</td><td>Images are generated from the running UI; documents contain current workflows and test evidence.</td><td class="status pending">Pending screenshots and DOCX deliverables</td></tr>
-      <tr><td>FR-10</td><td>Offer a standalone Docker Compose web-preview option.</td><td>Container builds, health check passes, and service binds to loopback by default.</td><td class="status progress">Configuration present; image build pending</td></tr>
+      <tr><td>FR-07</td><td>Expose read-only inventory summary and review flags as local MCP tools.</td><td>stdio initialize/tools-list/tools-call protocol checks; tools cannot write workspace data.</td><td class="status progress">Two protocol tests pass; external-client interoperability pending</td></tr>
+      <tr><td>FR-08</td><td>Export summary and item-level findings as XLSX and DOCX.</td><td>Both documents open as valid Office files and reconcile to deterministic metrics.</td><td class="status progress">XLSX/DOCX archive-generation tests pass; visual review pending</td></tr>
+      <tr><td>FR-09</td><td>Provide an in-app help menu with screenshot walkthroughs and a DOCX user guide/test report.</td><td>Images are generated from the running UI; documents contain current workflows and test evidence.</td><td class="status done">Help menu screenshots and DOCX guides/reports generated</td></tr>
+      <tr><td>FR-10</td><td>Offer a standalone Docker Compose web-preview option.</td><td>Container builds, health check passes, and service binds to loopback by default.</td><td class="status done">Image built; loopback HTTP and healthy status verified</td></tr>
     </tbody>
   </table>
 
@@ -71,7 +71,7 @@
       <tr><td>Privacy</td><td>All agent data transfer is explicit and provider-configured; no automatic background calls.</td><td>Network request count is zero before user action; one bounded run after action.</td><td class="status progress">UI warning and explicit run action present</td></tr>
       <tr><td>Accuracy</td><td>Currency and accounting policy are not inferred; AI output is a draft, not a conclusion.</td><td>Report disclaimer present; every figure traces to deterministic analysis.</td><td class="status progress">Deterministic data included; report review needed</td></tr>
       <tr><td>Usability</td><td>Spreadsheet-inspired rail, zoom, accent/background, Normal/Compact/Free views, keyboard shortcuts, and accessible labels.</td><td>Functional browser tests and manual Windows usability review.</td><td class="status progress">Most browser controls exist; visual QA pending</td></tr>
-      <tr><td>Portability</td><td>Build reproducible Windows x64 NSIS installer; maintain a separate Docker web option.</td><td>Successful Windows workflow artifact and Docker health check.</td><td class="status pending">Not built on this Linux host</td></tr>
+      <tr><td>Portability</td><td>Build reproducible Windows x64 NSIS installer; maintain a separate Docker web option.</td><td>Successful Windows workflow artifact and Docker health check.</td><td class="status progress">Docker health passes; Windows installer not built on this Linux host</td></tr>
     </tbody>
   </table>
 
@@ -88,12 +88,12 @@
   <table>
     <thead><tr><th>Test ID</th><th>Level</th><th>Acceptance check</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>T-01</td><td>Unit — JavaScript</td><td>CSV aliases, quoted values, required columns, item flags, portfolio turnover.</td><td class="status progress">Implemented; rerun for report</td></tr>
-      <tr><td>T-02</td><td>Unit — Rust core</td><td>CSV normalization, labeled text parsing, value/write-down/turnover, finite values.</td><td class="status progress">4 passing before latest changes</td></tr>
-      <tr><td>T-03</td><td>Unit — agents/MCP/reports</td><td>Endpoint policy, output evaluation, MCP messages, Office file validity.</td><td class="status progress">Tests added; compile blocked by container Rust MSRV; rerun on stable</td></tr>
-      <tr><td>T-04</td><td>Functional</td><td>Navigate, import client CSV, see flags, view in-app help.</td><td class="status progress">Playwright tests added; browser run pending</td></tr>
+      <tr><td>T-01</td><td>Unit — JavaScript</td><td>CSV aliases, quoted values, Excel preamble/header discovery, invalid item rows, item flags, portfolio turnover.</td><td class="status done">6 passed</td></tr>
+      <tr><td>T-02</td><td>Unit — Rust core</td><td>CSV normalization, labeled text parsing, value/write-down/turnover, finite values.</td><td class="status done">4 passed</td></tr>
+      <tr><td>T-03</td><td>Unit — desktop/agents/MCP/reports</td><td>Import dispatch, endpoint policy, output evaluation, MCP messages, Office file validity.</td><td class="status done">7 passed</td></tr>
+      <tr><td>T-04</td><td>Functional</td><td>Navigate, import CSV and organized/unorganized Excel, reject invalid workbooks, view help, persist settings, and show values without a currency symbol.</td><td class="status done">8 Playwright tests passed; screenshots refreshed</td></tr>
       <tr><td>T-05</td><td>Integration</td><td>Tauri persistence, keyring, AI endpoint, MCP endpoint, report save dialog.</td><td class="status pending">Windows desktop run required</td></tr>
-      <tr><td>T-06</td><td>Packaging</td><td>Windows x64 NSIS installer launches; Docker Compose serves local preview.</td><td class="status pending">CI/Docker builds not yet verified</td></tr>
+      <tr><td>T-06</td><td>Packaging</td><td>Windows x64 NSIS installer launches; Docker Compose serves local preview.</td><td class="status progress">Docker returned HTTP 200 and healthy; Windows installer remains pending</td></tr>
     </tbody>
   </table>
   <p>Test reports must distinguish executed checks from planned checks. No test result may be reported as passing without command output or an attached build artifact.</p>
@@ -102,12 +102,12 @@
   <table>
     <thead><tr><th>Work package</th><th>Deliverable</th><th>Exit criterion</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>WP-01 Core</td><td>Rust workspace, validated data model, parser, deterministic audit engine.</td><td>Core tests pass and browser/Rust calculations reconcile.</td><td class="status progress">In progress</td></tr>
-      <tr><td>WP-02 Desktop</td><td>Tauri 2 shell, local persistence, secure settings, Windows packaging workflow.</td><td>Windows x64 installer launches on clean Windows VM.</td><td class="status progress">Scaffolded; Windows verification pending</td></tr>
-      <tr><td>WP-03 Agents/MCP</td><td>Guarded review/report workflow, key management, local MCP server, remote MCP connectivity.</td><td>Agent safety tests pass; MCP client/server handshake verified.</td><td class="status progress">Initial implementation; integration pending</td></tr>
-      <tr><td>WP-04 Reports/intake</td><td>Office exports and structured/unstructured normalization.</td><td>Sample CSV/JSON/text and XLSX/DOCX exports verified; unsupported formats clearly rejected.</td><td class="status progress">Partial</td></tr>
-      <tr><td>WP-05 Docs/QA</td><td>Screenshot help, DOCX guide, DOCX test report.</td><td>Images captured from tested app; report results match executed tests.</td><td class="status pending">Pending</td></tr>
-      <tr><td>WP-06 Distribution</td><td>Docker Compose option and Windows installer artifact.</td><td>Container health passes; installer artifact downloadable from CI.</td><td class="status progress">Config added; builds pending</td></tr>
+      <tr><td>WP-01 Core</td><td>Rust workspace, validated data model, parser, deterministic audit engine.</td><td>Core tests pass and browser/Rust calculations reconcile.</td><td class="status progress">Rust core tests pass; parity review pending</td></tr>
+      <tr><td>WP-02 Desktop</td><td>Tauri 2 shell, local persistence, secure settings, Windows packaging workflow.</td><td>Windows x64 installer launches on clean Windows VM.</td><td class="status progress">Rust tests and native Rust/Tauri development build pass; Windows installer verification pending</td></tr>
+      <tr><td>WP-03 Agents/MCP</td><td>Guarded review/report workflow, key management, local MCP server, remote MCP connectivity.</td><td>Agent safety tests pass; MCP client/server handshake verified.</td><td class="status progress">Unit tests pass; provider and external-client integration pending</td></tr>
+      <tr><td>WP-04 Reports/intake</td><td>Office exports and structured/unstructured normalization.</td><td>Sample CSV/JSON/text/XLSX intake and XLSX/DOCX exports verified; unsupported formats clearly rejected.</td><td class="status progress">CSV/JSON/text/XLSX paths pass; legacy XLS and broader document intake pending</td></tr>
+      <tr><td>WP-05 Docs/QA</td><td>Screenshot help, DOCX guide, DOCX test report.</td><td>Images captured from tested app; report results match executed tests.</td><td class="status done">Help screenshots refreshed; DOCX deliverables generated and archive-validated</td></tr>
+      <tr><td>WP-06 Distribution</td><td>Docker Compose option and Windows installer artifact.</td><td>Container health passes; installer artifact downloadable from CI.</td><td class="status progress">Docker health verified; Windows artifact pending</td></tr>
     </tbody>
   </table>
 

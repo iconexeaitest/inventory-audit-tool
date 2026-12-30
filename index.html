@@ -301,9 +301,9 @@
       <header class="topbar">
         <div class="crumb">Engagement <span aria-hidden="true">/</span> <strong id="breadcrumb">Overview</strong></div>
         <div class="top-actions">
-          <div class="build-status" role="status" title="Rust/Tauri foundation is implemented; platform build verification is in progress">
+          <div class="build-status" role="status" title="Native Rust/Tauri development build passed; Windows packaging remains pending">
             <span class="build-status-dot" aria-hidden="true"></span>
-            Rust/Tauri · Build verification in progress
+            Rust/Tauri · Build passed
           </div>
           <button class="icon-button hide-small" id="templateButton" title="Download CSV template" aria-label="Download CSV template"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-download"/></svg></button>
           <button class="icon-button" id="settingsButton" title="Display settings" aria-label="Display settings"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-settings"/></svg></button>
@@ -313,7 +313,7 @@
       <div id="content" class="content"></div>
     </main>
   </div>
-  <input id="fileInput" class="hidden" type="file" accept=".csv,.json,.txt,.md,text/csv,application/json,text/plain">
+  <input id="fileInput" class="hidden" type="file" accept=".csv,.json,.txt,.md,.xlsx,text/csv,application/json,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
   <div id="modalRoot"></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script type="module">
@@ -415,11 +415,11 @@
     }
     function money(value) {
       if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-      return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+      return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value);
     }
     function preciseMoney(value) {
       if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-      return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+      return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
     }
     function quantity(value) {
       return value === null || value === undefined ? "—" : new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
@@ -486,7 +486,7 @@
       const categories = [...categoryTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
       const maxCategory = Math.max(1, ...categories.map((entry) => Math.abs(entry[1])));
       const latestFlags = flags.slice(0, 4);
-      const buttons = `<button class="button secondary" data-action="export-report" data-format="xlsx" ${desktopInvoke ? "" : "disabled"}>Export XLSX</button><button class="button secondary" data-action="export-report" data-format="docx" ${desktopInvoke ? "" : "disabled"}>Export DOCX</button><button class="button secondary" data-action="template">${icon("download")}Template</button><button class="button primary" data-action="import">${icon("upload")}Import CSV</button>`;
+      const buttons = `<button class="button secondary" data-action="export-report" data-format="xlsx" ${desktopInvoke ? "" : "disabled"}>Export XLSX</button><button class="button secondary" data-action="export-report" data-format="docx" ${desktopInvoke ? "" : "disabled"}>Export DOCX</button><button class="button secondary" data-action="template">${icon("download")}Template</button><button class="button primary" data-action="import">${icon("upload")}Import file</button>`;
       return `${pageHeading("Inventory review", "Good morning, auditor", "A clear view of stock value, review signals, and client follow-up.", buttons)}
         <section class="kpis" aria-label="Inventory summary">
           <article class="card kpi"><div class="kpi-label">Closing stock value<span class="kpi-icon">${icon("coins")}</span></div><div class="kpi-value">${money(portfolio.closingValue)}</div><div class="kpi-foot">${portfolio.totalItems} stock lines at reported unit cost</div></article>
@@ -495,7 +495,7 @@
           <article class="card kpi"><div class="kpi-label">Inventory turnover<span class="kpi-icon">${icon("clock")}</span></div><div class="kpi-value">${portfolio.turnover === null ? "—" : `${portfolio.turnover.toFixed(1)}×`}</div><div class="kpi-foot">${portfolio.turnover === null ? "Provide opening value and COGS to calculate" : "COGS ÷ average inventory value"}</div></article>
         </section>
         <section class="dashboard-grid">
-          <article class="card section-card"><div class="section-head"><h2 class="section-title">Stock value by category</h2><span class="section-meta">Closing value · USD</span></div>
+          <article class="card section-card"><div class="section-head"><h2 class="section-title">Stock value by category</h2><span class="section-meta">Closing value · currency unspecified</span></div>
             ${categories.length ? `<div class="category-bars">${categories.map(([name, value]) => `<div><div class="bar-top"><span>${escapeHTML(name)}</span><span>${money(value)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.abs(value) / maxCategory * 100)}%"></div></div></div>`).join("")}</div>` : '<div class="empty">Import an inventory listing to see category values.</div>'}
           </article>
           <article class="card section-card"><div class="section-head"><h2 class="section-title">Latest review signals</h2><button class="button quiet" data-action="view-observations">View all →</button></div>
@@ -503,7 +503,7 @@
           </article>
         </section>
         ${renderInventoryTable(true)}
-        <p class="form-note">Screening indicators only. Amounts are in USD by display convention; enter source data in one consistent currency. See methodology in Help.</p>`;
+        <p class="form-note">Screening indicators only. Values are shown without a currency symbol; confirm one consistent source currency. See methodology in Help.</p>`;
     }
     function filteredLines() {
       let lines = getPortfolio().lines;
@@ -531,7 +531,7 @@
       });
     }
     function renderInventory() {
-      const buttons = `<button class="button secondary" data-action="template">${icon("download")}Template</button><button class="button secondary" data-action="add-item">${icon("plus")}Add item</button><button class="button primary" data-action="import">${icon("upload")}Import CSV</button>`;
+      const buttons = `<button class="button secondary" data-action="template">${icon("download")}Template</button><button class="button secondary" data-action="add-item">${icon("plus")}Add item</button><button class="button primary" data-action="import">${icon("upload")}Import file</button>`;
       return `${pageHeading("Stock records", "Inventory listing", "Search, review, and update the client stock data used in this analysis.", buttons)}${renderInventoryTable()}`;
     }
     function renderObservations() {
@@ -558,16 +558,18 @@
       const topics = [
         ["getting-started", "Getting started"],
         ["importing", "Importing data"],
+        ["excel", "Excel workbooks"],
         ["methodology", "Analysis methodology"],
         ["clarifications", "Client clarifications"],
         ["shortcuts", "Shortcuts & display"],
       ];
       const body = {
-        "getting-started": `<h2>Start an inventory review</h2><p>Stocktake helps organize a first-pass, item-level review of a client inventory listing. Begin with the included illustrative data, download the CSV template, or import a client stock file.</p><figure class="help-shot"><img src="/help/dashboard.png" alt="Stocktake overview showing inventory KPIs, review signals, and stock value by category"><figcaption>Overview: review portfolio metrics and high-priority signals before opening the inventory listing.</figcaption></figure><h3>Suggested workflow</h3><ol><li>Preserve the original client file and confirm its period, completeness, currency, and source.</li><li>Import the stock listing and inspect any review signals against source evidence.</li><li>Record client explanations in the observation sheet; keep the underlying support with the engagement file.</li><li>Export the listing and observations for further audit procedures and reporting.</li></ol><p><strong>Important:</strong> this is a preparation aid, not an audit opinion or a substitute for professional judgment.</p>`,
-        importing: `<h2>Import a stock listing</h2><p>Choose <strong>Import CSV</strong> or download the template. Required columns are SKU, description, quantity, and unit cost. Optional columns include NRV per unit, opening inventory value, opening quantity, COGS, stock age, physical count quantity, category, location, and supplier.</p><figure class="help-shot"><img src="/help/inventory.png" alt="Stocktake inventory listing with search, category and review filters, and item-level audit checks"><figcaption>Inventory: search and filter imported items, then select a row to inspect its metrics.</figcaption></figure><p>Column names are case-insensitive and common aliases are recognized. Quoted fields can contain commas and line breaks. The desktop app accepts CSV, JSON, and labeled plain text; invalid required values reject the whole file. A matching SKU updates the existing row; other SKUs are added.</p><p>Use one consistent currency and numeric convention. Export a backup before replacing browser data or moving to another device.</p>`,
-        methodology: `<h2>What the checks calculate</h2><ul><li><strong>Closing stock value:</strong> quantity on hand × reported unit cost.</li><li><strong>Potential NRV write-down:</strong> max(0, quantity × unit cost − quantity × NRV per unit), for positive quantities.</li><li><strong>Inventory turnover:</strong> total provided COGS ÷ average opening and closing inventory value, only when opening values and COGS are available for the listing.</li><li><strong>Days in inventory:</strong> 365 ÷ turnover, at item level when item COGS and opening value are available.</li><li><strong>Review signals:</strong> negative stock, NRV below cost, age of 180 days or more, and a non-zero physical-count variance.</li></ul><p>Opening value may be entered directly; if only opening quantity is supplied, the app estimates opening value using closing unit cost. Review the assumptions. The checks do not determine whether NRV is supportable, whether items are obsolete, or whether a write-down is required under the applicable accounting framework.</p><p>Amounts are displayed using a USD formatting convention. The source currency is not inferred or converted.</p>`,
+        "getting-started": `<h2>Start an inventory review</h2><p>Stocktake helps organize a first-pass, item-level review of a client inventory listing. Begin with the included illustrative data, download the CSV template, or import a client stock file.</p><figure class="help-shot"><img src="/help/dashboard.png" alt="Stocktake overview showing inventory KPIs, review signals, and stock value by category"><figcaption>Overview: review portfolio metrics and high-priority signals before opening the inventory listing.</figcaption></figure><figure class="help-shot help-menu-reference"><img src="/help/help-menu.png" alt="Help menu with the Getting started topic selected"><figcaption>Help &amp; guide: choose a topic from the left menu to see its walkthrough.</figcaption></figure><h3>Suggested workflow</h3><ol><li>Preserve the original client file and confirm its period, completeness, currency, and source.</li><li>Import the stock listing and inspect any review signals against source evidence.</li><li>Record client explanations in the observation sheet; keep the underlying support with the engagement file.</li><li>Export the listing and observations for further audit procedures and reporting.</li></ol><p><strong>Important:</strong> this is a preparation aid, not an audit opinion or a substitute for professional judgment.</p>`,
+        importing: `<h2>Import a stock listing</h2><p>Choose <strong>Import file</strong> or download the CSV template. Required columns are SKU, description, quantity, and unit cost. Optional columns include NRV per unit, opening inventory value, opening quantity, COGS, stock age, physical count quantity, category, location, and supplier.</p><figure class="help-shot"><img src="/help/inventory.png" alt="Stocktake inventory listing with search, category and review filters, and item-level audit checks"><figcaption>Inventory: search and filter imported items, then select a row to inspect its metrics.</figcaption></figure><p>CSV and Excel header names are case-insensitive and common aliases are recognized. CSV quoted fields can contain commas and line breaks. The desktop app also accepts JSON and labeled plain text; invalid required values reject the whole file. A matching SKU updates the existing row; other SKUs are added.</p><p>Use one consistent currency and numeric convention. Values are shown without a currency symbol. Export a backup before replacing browser data or moving to another device.</p>`,
+        excel: `<h2>Import an Excel workbook</h2><ol><li>Choose <strong>Import file</strong> and select a modern <code>.xlsx</code> workbook.</li><li>Stocktake checks worksheets in order and uses the first sheet containing SKU, description, quantity, and unit cost headers.</li><li>The header can follow up to 29 title, note, or blank rows. Blank rows are ignored; supported header aliases are matched without regard to case.</li><li>Check the imported lines and review any item-level signals against the source workbook.</li></ol><p>Legacy <code>.xls</code> files are not supported; save them as <code>.xlsx</code> first. A workbook with missing required columns or invalid item rows is rejected with a worksheet and row-specific message rather than silently skipping data.</p><figure class="help-shot"><img src="/help/excel-import.png" alt="Synthetic FMCG inventory workbook imported into Stocktake"><figcaption>Example: finished goods, raw materials, packaging, and work in progress from an Excel workbook.</figcaption></figure>`,
+        methodology: `<h2>What the checks calculate</h2><ul><li><strong>Closing stock value:</strong> quantity on hand × reported unit cost.</li><li><strong>Potential NRV write-down:</strong> max(0, quantity × unit cost − quantity × NRV per unit), for positive quantities.</li><li><strong>Inventory turnover:</strong> total provided COGS ÷ average opening and closing inventory value, only when opening values and COGS are available for the listing.</li><li><strong>Days in inventory:</strong> 365 ÷ turnover, at item level when item COGS and opening value are available.</li><li><strong>Review signals:</strong> negative stock, NRV below cost, age of 180 days or more, and a non-zero physical-count variance.</li></ul><p>Opening value may be entered directly; if only opening quantity is supplied, the app estimates opening value using closing unit cost. Review the assumptions. The checks do not determine whether NRV is supportable, whether items are obsolete, or whether a write-down is required under the applicable accounting framework.</p><p>Amounts are shown without a currency symbol. Confirm currency from the source listing; Stocktake does not infer or convert it.</p>`,
         clarifications: `<h2>Clarification and resolution log</h2><p>Open an observation and select <strong>Update</strong> to record a client response or auditor note and set its status to Open, Client responded, or Cleared. Notes are linked to the item SKU and saved in this browser.</p><p>Keep dated client correspondence, valuation support, count records, and other evidence in the engagement's approved file system. The app is not a document repository; changing an SKU may require re-linking its clarification.</p><p>Export observations as CSV to share or continue the review. A cleared status is a reviewer-recorded outcome; it does not suppress a current flag.</p>`,
-        shortcuts: `<h2>Keyboard shortcuts & display</h2><ul><li><span class="shortcut">/</span> Focus inventory search.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">O</span> Import a CSV listing.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">E</span> Export the current inventory listing.</li><li><span class="shortcut">?</span> Open this guide.</li><li><span class="shortcut">Esc</span> Close the open dialog.</li></ul><p>Use the display settings to adjust zoom, accent and background colors, light/dark theme, and Normal/Compact/Free table view. These settings are saved locally.</p>`,
+        shortcuts: `<h2>Keyboard shortcuts & display</h2><ul><li><span class="shortcut">/</span> Focus inventory search.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">O</span> Import a listing (CSV, JSON, or <code>.xlsx</code>).</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">E</span> Export the current inventory listing.</li><li><span class="shortcut">?</span> Open this guide.</li><li><span class="shortcut">Esc</span> Close the open dialog.</li></ul><p>Use the display settings to adjust zoom, accent and background colors, light/dark theme, and Normal/Compact/Free table view. These settings are saved locally.</p>`,
       };
       return `${pageHeading("Support", "Help & user guide", "Practical guidance for preparing and reviewing an inventory audit listing.")}<div class="help-layout"><nav class="card help-nav" aria-label="Help topics">${topics.map(([id, label]) => `<button data-action="help-topic" data-topic="${id}" class="${helpTopic === id ? "active" : ""}">${label}</button>`).join("")}</nav><article class="card help-copy">${body[helpTopic] || body["getting-started"]}</article></div>`;
     }
@@ -650,7 +652,7 @@
         <div class="field"><label for="setting-accent">Accent color</label><input id="setting-accent" name="accent" type="color" value="${escapeHTML(appState.settings.accent || "#315b4b")}"></div>
         <div class="field"><label for="setting-background">Background color</label><input id="setting-background" name="background" type="color" value="${escapeHTML(appState.settings.background || (appState.settings.theme === "dark" ? "#1a1a1a" : "#ffffff"))}"></div>
         <div class="field"><label for="setting-zoom">Zoom · <span id="zoomLabel">${appState.settings.zoom || 100}%</span></label><input id="setting-zoom" name="zoom" type="range" min="85" max="120" step="5" value="${appState.settings.zoom || 100}"></div>
-        <div class="field wide"><label for="setting-ai-url">OpenAI-compatible model endpoint</label><input id="setting-ai-url" name="baseUrl" type="url" value="${escapeHTML(ai.baseUrl)}" ${desktopEnabled ? "" : "disabled"}></div>
+        <div class="field wide"><label for="setting-ai-url">Any compatible AI-model endpoint</label><input id="setting-ai-url" name="baseUrl" type="url" value="${escapeHTML(ai.baseUrl)}" ${desktopEnabled ? "" : "disabled"}></div>
         <div class="field"><label for="setting-ai-model">Model</label><input id="setting-ai-model" name="model" value="${escapeHTML(ai.model)}" ${desktopEnabled ? "" : "disabled"}></div>
         <div class="field"><label for="setting-ai-key">Model API key</label><input id="setting-ai-key" name="apiKey" type="password" autocomplete="new-password" placeholder="${ai.hasApiKey ? "Saved securely; leave blank to keep" : "Enter key in desktop app"}" ${desktopEnabled ? "" : "disabled"}></div>
         <div class="field wide"><label class="check"><input name="removeApiKey" type="checkbox" ${desktopEnabled ? "" : "disabled"}> Remove saved model API key</label></div>
@@ -770,44 +772,58 @@
       downloadFile("stocktake-import-template.csv", [headers.join(","), sample.join(",")].join("\r\n"));
       notify("CSV import template downloaded.");
     }
-    function importCSV(file) {
-      const reader = new FileReader();
-      reader.onerror = () => notify("Could not read the selected inventory file.", true);
-      reader.onload = async () => {
-        try {
-          const format = file.name.split(".").pop().toLowerCase();
-          let imported;
+    async function importInventoryFile(file) {
+      try {
+        const format = file.name.split(".").pop().toLowerCase();
+        let imported;
+        let source = "";
+        if (format === "xlsx") {
+          const { parseWorkbook } = await import("./workbook.js");
+          const workbook = await parseWorkbook(await file.arrayBuffer());
+          imported = workbook.items;
+          source = ` from ${file.name} · ${workbook.sheetName}`;
           if (desktopInvoke) {
             imported = await desktopInvoke("normalize_import", {
-              request: { text: String(reader.result), format },
+              request: { text: JSON.stringify(imported), format: "json" },
+            });
+          }
+        } else if (format === "xls") {
+          throw new Error("Legacy .xls workbooks are not supported. Save the workbook as .xlsx and retry.");
+        } else {
+          const text = await file.text();
+          if (desktopInvoke) {
+            imported = await desktopInvoke("normalize_import", {
+              request: { text, format },
             });
           } else if (format === "csv") {
-            imported = AuditCore.parseCSV(reader.result);
+            imported = AuditCore.parseCSV(text);
           } else if (format === "json") {
-            imported = JSON.parse(reader.result).map((item) => AuditCore.normalizeItem(item));
+            imported = JSON.parse(text).map((item) => AuditCore.normalizeItem(item));
           } else {
-            throw new Error("The browser preview supports CSV and JSON. Text intake requires the desktop app.");
+            throw new Error("The browser preview supports CSV, JSON, and .xlsx files. Text intake requires the desktop app.");
           }
-          const existing = new Map(appState.items.map((item, index) => [item.sku.toLowerCase(), index]));
-          let updated = 0;
-          imported.forEach((item) => {
-            const index = existing.get(item.sku.toLowerCase());
-            if (index === undefined) {
-              existing.set(item.sku.toLowerCase(), appState.items.length);
-              appState.items.push(item);
-            } else {
-              appState.items[index] = item;
-              updated += 1;
-            }
-          });
-          saveState();
-          setView("inventory");
-          notify(`Imported ${imported.length} item${imported.length === 1 ? "" : "s"}; ${updated} matching SKU${updated === 1 ? "" : "s"} updated.`);
-        } catch (error) {
-          notify(`Import failed: ${error.message}`, true);
         }
-      };
-      reader.readAsText(file);
+        if (!Array.isArray(imported) || imported.length === 0) {
+          throw new Error("The selected file did not contain any inventory items.");
+        }
+        const existing = new Map(appState.items.map((item, index) => [item.sku.toLowerCase(), index]));
+        let updated = 0;
+        imported.forEach((item) => {
+          const index = existing.get(item.sku.toLowerCase());
+          if (index === undefined) {
+            existing.set(item.sku.toLowerCase(), appState.items.length);
+            appState.items.push(item);
+          } else {
+            appState.items[index] = item;
+            updated += 1;
+          }
+        });
+        saveState();
+        setView("inventory");
+        notify(`Imported ${imported.length} item${imported.length === 1 ? "" : "s"}${source}; ${updated} matching SKU${updated === 1 ? "" : "s"} updated.`);
+      } catch (error) {
+        notify(`Import failed: ${error instanceof Error ? error.message : String(error)}`, true);
+      }
     }
     function showItemDetail(sku) {
       const item = appState.items.find((entry) => entry.sku === sku);
@@ -885,7 +901,7 @@
     document.querySelectorAll(".nav-button").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
     document.getElementById("fileInput").addEventListener("change", (event) => {
       const file = event.target.files?.[0];
-      if (file) importCSV(file);
+      if (file) importInventoryFile(file);
       event.target.value = "";
     });
     document.getElementById("templateButton").addEventListener("click", downloadTemplate);

@@ -54,7 +54,7 @@ fn write_xlsx(path: &std::path::Path, workspace: &Workspace) -> Result<(), Strin
             summary.write_number(3, 1, portfolio.total_items as f64)?;
             summary.write_string(4, 0, "Items with review flags")?;
             summary.write_number(4, 1, portfolio.flagged_count as f64)?;
-            summary.write_string(5, 0, "Closing stock value (source currency)")?;
+            summary.write_string(5, 0, "Closing stock value (currency not specified)")?;
             summary.write_number(5, 1, portfolio.closing_value)?;
             summary.write_string(6, 0, "Potential NRV write-down (indicative)")?;
             summary.write_number(6, 1, portfolio.potential_write_down)?;
@@ -92,13 +92,13 @@ fn write_xlsx(path: &std::path::Path, workspace: &Workspace) -> Result<(), Strin
                 inventory.write_string(row, 0, &line.item.sku)?;
                 inventory.write_string(row, 1, &line.item.description)?;
                 inventory.write_string(row, 2, &line.item.category)?;
-                write_optional_number(&mut inventory, row, 3, line.item.quantity)?;
-                write_optional_number(&mut inventory, row, 4, line.item.unit_cost)?;
+                write_optional_number(&mut *inventory, row, 3, line.item.quantity)?;
+                write_optional_number(&mut *inventory, row, 4, line.item.unit_cost)?;
                 inventory.write_number(row, 5, line.metrics.value)?;
-                write_optional_number(&mut inventory, row, 6, line.item.nrv_per_unit)?;
-                write_optional_number(&mut inventory, row, 7, line.metrics.write_down)?;
-                write_optional_number(&mut inventory, row, 8, line.item.age_days)?;
-                write_optional_number(&mut inventory, row, 9, line.metrics.variance)?;
+                write_optional_number(&mut *inventory, row, 6, line.item.nrv_per_unit)?;
+                write_optional_number(&mut *inventory, row, 7, line.metrics.write_down)?;
+                write_optional_number(&mut *inventory, row, 8, line.item.age_days)?;
+                write_optional_number(&mut *inventory, row, 9, line.metrics.variance)?;
                 let flags = line
                     .metrics
                     .flags
@@ -138,7 +138,7 @@ fn write_docx(path: &std::path::Path, workspace: &Workspace) -> Result<(), Strin
             portfolio.total_items, portfolio.flagged_count
         ))))
         .add_paragraph(Paragraph::new().add_run(Run::new().add_text(format!(
-            "Closing stock value: {:.2} (source currency).",
+            "Closing stock value: {:.2} (currency not specified).",
             portfolio.closing_value
         ))))
         .add_paragraph(Paragraph::new().add_run(Run::new().add_text(format!(

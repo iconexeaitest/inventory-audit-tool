@@ -19,6 +19,27 @@ test("CSV intake rejects malformed quotes and missing required headers", () => {
   assert.throws(() => AuditCore.parseCSV("sku,description,quantity\nA-1,Widget,2"), /unit cost/);
 });
 
+test("tabular intake finds aliased inventory headers after report preambles", () => {
+  const [item] = AuditCore.parseRows([
+    ["Legacy warehouse stock extract"],
+    ["Report date", "30 Dec 2026"],
+    [null, null, null, null, null],
+    ["Material Code", "Item Description", "Storage Area", "Closing Stock Qty", "Average Cost"],
+    ["RM-ALK-011", "Alkaline base 25 kg", "RM-A", "1,250", 16.4],
+  ], 'Worksheet "Stock Ledger"');
+  assert.equal(item.sku, "RM-ALK-011");
+  assert.equal(item.quantity, 1250);
+  assert.equal(item.unitCost, 16.4);
+  assert.equal(item.location, "RM-A");
+});
+
+test("tabular intake reports worksheet and row for invalid item values", () => {
+  assert.throws(() => AuditCore.parseRows([
+    ["SKU", "Description", "Quantity", "Unit Cost"],
+    ["FG-FAIL-001", "Bad quantity", "not a number", 4],
+  ], 'Worksheet "Incomplete"'), /Worksheet "Incomplete", row 2: quantity and unit cost must be valid numbers/);
+});
+
 test("item analysis reports value, NRV shortfall, and count variance", () => {
   const metrics = AuditCore.analyzeItem({
     quantity: 10,

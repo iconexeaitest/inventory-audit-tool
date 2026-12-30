@@ -43,15 +43,18 @@ validation on a Windows runner.
 
 ## Inventory input and analysis
 
-The Rust desktop intake supports CSV, JSON arrays, and labeled plain text.
-Browser preview supports CSV import. CSV field names are case-insensitive:
+The browser and desktop app accept CSV, JSON arrays, and modern `.xlsx`
+workbooks; the desktop app also accepts labeled plain text. Spreadsheet headers
+are matched case-insensitively, and Excel imports search worksheets for a
+required-header row within the first 30 rows. CSV field names are
+case-insensitive:
 
 | Field | Required | Examples / accepted aliases |
 | --- | --- | --- |
-| `sku` | Yes | `item code`, `product code`, `stock code` |
-| `description` | Yes | `item`, `product`, `name` |
-| `quantity` | Yes | `qty on hand`, `closing quantity`, `stock quantity` |
-| `unit_cost` | Yes | `cost per unit`, `average cost`, `unit price` |
+| `sku` | Yes | `item code`, `product code`, `stock code`, `material code` |
+| `description` | Yes | `item`, `product`, `name`, `material description` |
+| `quantity` | Yes | `qty on hand`, `closing quantity`, `closing stock qty` |
+| `unit_cost` | Yes | `cost per unit`, `average cost`, `standard cost` |
 | `nrv_per_unit` | No | `nrv`, `net realizable value`, `selling price` |
 | `opening_quantity` | No | `opening qty`, `opening stock` |
 | `cogs` | No | `cost of goods sold` |
@@ -62,8 +65,14 @@ Browser preview supports CSV import. CSV field names are case-insensitive:
 The analysis includes valuation, NRV shortfall indicators, turnover where
 opening inventory and COGS are supplied, age, and count variances. Quantities
 and amounts must use one consistent currency. Currency, tax treatment, cost
-formula, and accounting policy are not inferred. XLSX/PDF/DOCX source intake,
-OCR, and arbitrary-layout extraction are not implemented.
+formula, and accounting policy are not inferred. Values display without a currency symbol; confirm the source
+currency independently. Legacy `.xls`, PDF/DOCX source intake, OCR, and
+arbitrary-layout extraction are not implemented.
+
+Synthetic organized and multi-sheet FMCG workbooks, captured test evidence,
+and a DOCX report are kept in [`TESTING RESULTS`](<./TESTING RESULTS/>).
+Regenerate the workbooks with `npm run fixtures:generate`, browser evidence
+with `npm run capture:help`, and the report with `npm run test-results:generate`.
 
 ## Agents, MCP, and reports
 
