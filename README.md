@@ -1,17 +1,50 @@
 # Stocktake
 
-Stocktake is an inventory audit workbench for preparing a first-pass, item-level
-review from a client stock listing. It is a dependency-free browser prototype:
-your inventory and clarifications are saved in this browser, not uploaded.
+Stocktake is a local-first inventory audit workbench. It combines a browser
+preview with a Rust/Tauri desktop foundation for local persistence, inventory
+normalization, guarded AI review, and Office report exports. AI output is draft
+assistance only; it cannot edit the inventory or issue an audit opinion.
 
-## Run it
+## Run the browser preview
 
-Open [`index.html`](./index.html) in a current desktop browser. No build step or
-network connection is required. The app starts with illustrative sample data;
-use **Import CSV** to bring in a client listing or **Download template** to see
-the accepted columns. Imported items with an existing SKU update that item.
+Requires Node.js 22 or newer.
 
-The CSV import accepts these fields (column names are case-insensitive):
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite (normally `http://127.0.0.1:5173`). The
+browser preview stores data in browser storage and does not enable native
+credential storage, agent calls, or desktop report dialogs.
+
+## Build and run the desktop app
+
+Install Rust stable, Node.js 22, and the prerequisites for
+[Tauri 2](https://tauri.app/start/prerequisites/). On Linux, the CI workflow
+installs GTK/WebKit and related development packages.
+
+```sh
+npm ci
+cargo test --workspace
+npm run tauri -- dev
+```
+
+Build the configured Windows x64 NSIS installer on Windows:
+
+```powershell
+npm ci
+npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis
+```
+
+The GitHub Actions workflow uploads the resulting installer as
+`stocktake-windows-x64-installer`. Windows packaging and launch still require
+validation on a Windows runner.
+
+## Inventory input and analysis
+
+The Rust desktop intake supports CSV, JSON arrays, and labeled plain text.
+Browser preview supports CSV import. CSV field names are case-insensitive:
 
 | Field | Required | Examples / accepted aliases |
 | --- | --- | --- |
@@ -26,39 +59,57 @@ The CSV import accepts these fields (column names are case-insensitive):
 | `physical_quantity` | No | `counted quantity`, `count quantity` |
 | `category`, `location`, `supplier` | No | Optional descriptive fields |
 
-Quantities and monetary amounts should be numeric and in one consistent
-currency. The app does not infer currency, tax treatment, cost formula, or
-accounting policy. Review the source listing and client explanations before
-relying on any result.
+The analysis includes valuation, NRV shortfall indicators, turnover where
+opening inventory and COGS are supplied, age, and count variances. Quantities
+and amounts must use one consistent currency. Currency, tax treatment, cost
+formula, and accounting policy are not inferred. XLSX/PDF/DOCX source intake,
+OCR, and arbitrary-layout extraction are not implemented.
 
-## Included in this prototype
+## Agents, MCP, and reports
 
-- Item listing, search, category filtering, editable item details, and local
-  browser persistence.
-- Stock valuation, NRV comparison, potential write-down, inventory turnover
-  (when opening inventory and COGS are provided), and days-in-inventory
-  indicators.
-- Review flags for negative quantity, potential NRV shortfall, old stock, and
-  physical-count variance, with a client clarification log.
-- CSV exports for the inventory and clarification/observation listing, plus a
-  CSV import template.
-- Responsive dashboard, zoom and density choices, appearance options, a help
-  screen, and keyboard shortcuts (`/` search, `Ctrl/Cmd+O` import,
-  `Ctrl/Cmd+E` export, `?` help).
+- In the desktop app, users can configure an OpenAI-compatible endpoint and
+  explicitly run a bounded review/report draft workflow. Credentials are
+  intended for Windows Credential Manager; agent runs send inventory context to
+  the configured provider. Review every output.
+- The standalone `stocktake-mcp` stdio server exposes read-only inventory
+  summary and review-flag tools:
 
-This is an audit preparation aid, not an accounting system or an automated
+  ```sh
+  cargo run --manifest-path src-tauri/Cargo.toml --bin stocktake-mcp
+  ```
+
+- XLSX summary/detail and DOCX finding exports are available through the desktop
+  report flow.
+- Remote MCP support currently tests an HTTPS endpoint; remote tool
+  discovery/execution is not integrated into the agent workflow.
+
+## Docker preview
+
+```sh
+docker compose -f docker/docker-compose.yml up --build
+```
+
+The Docker service is a static web preview. It does not run the Tauri shell,
+Rust agents, MCP server, or native report dialogs.
+
+## Tests and status
+
+```sh
+npm test
+npm run build
+npm run test:e2e
+cargo test --workspace
+```
+
+See [`docs/build-plan.html`](./docs/build-plan.html) for requirements, current
+acceptance evidence, and release gaps. The Linux build does not verify a
+Windows installer or platform-specific credential storage.
+
+Stocktake is an audit preparation aid, not an accounting system or automated
 compliance opinion. It does not determine Ind AS 2 / AS 2 compliance, select a
 cost formula, authenticate source data, or replace auditor judgment and
-evidence. Exceptions must be investigated and concluded by the engagement
+evidence. Exceptions require investigation and conclusion by the engagement
 team.
-
-## Build status and roadmap
-
-The live requirements, acceptance checks, and delivery status are maintained in
-[`docs/build-plan.html`](./docs/build-plan.html). Native Tauri/Rust packaging,
-Windows x64 installer generation, Docker deployment, MCP server tools, BYO-key
-AI agents, automated tests, and DOCX/XLSX report generation are **not included
-yet**. The prototype does not request or store an AI API key.
 
 ## License
 

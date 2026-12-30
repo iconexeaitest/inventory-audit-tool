@@ -1,0 +1,38 @@
+[package]
+name = "stocktake-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+stocktake-core = { path = "../crates/stocktake-core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio = { version = "1", features = ["time"] }
+docx-rs = "0.4"
+rust_xlsxwriter = "0.90"
+
+[target.'cfg(windows)'.dependencies]
+keyring = "3"
+
+[[bin]]
+name = "stocktake"
+path = "src/main.rs"
+
+[[bin]]
+name = "stocktake-mcp"
+path = "src/mcp.rs"
+
+[lib]
+name = "stocktake_desktop"
+path = "src/lib.rs"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dev-dependencies]
+tempfile = "3"

@@ -8,88 +8,96 @@
   <style>
     :root {
       color-scheme: light;
-      --accent: #176b52;
-      --accent-soft: #e8f3ee;
-      --ink: #182522;
-      --muted: #75817d;
-      --line: #e7ebe8;
-      --canvas: #f4f6f5;
+      --accent: #315b4b;
+      --accent-soft: #edf2ef;
+      --ink: #1a1a1a;
+      --muted: #595959;
+      --line: #e3e3e3;
+      --canvas: #fff;
       --panel: #fff;
-      --sidebar: #fcfdfc;
-      --danger: #b94c45;
-      --warning: #a36a17;
-      --shadow: 0 12px 34px rgba(24, 37, 34, .08);
-      font-family: "Inter", "Segoe UI", Arial, sans-serif;
-      font-size: 14px;
+      --sidebar: #fff;
+      --danger: #a33a3a;
+      --warning: #9a6b1f;
+      --shadow: 0 12px 34px rgba(0, 0, 0, .12);
+      font-family: "Open Sans", Arial, sans-serif;
+      font-size: 15px;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); line-height: 1.5; }
+    h1, h2, h3, .brand-name { font-family: "Open Sans", Arial, sans-serif; }
+    .brand-sub, .nav-label, .user-caption { font-family: Montserrat, "Open Sans", sans-serif; }
+    .nav-button { font-family: "Open Sans", Arial, sans-serif; font-weight: 700; }
+    .kpi-value, .detail-metric strong { font-family: "Courier New", monospace; font-weight: 700; font-variant-numeric: tabular-nums; }
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 3px solid color-mix(in srgb, var(--accent) 28%, transparent); outline-offset: 2px;
     }
-    .app { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr); }
-    .sidebar { position: sticky; top: 0; height: 100vh; padding: 25px 16px 16px; display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid var(--line); }
-    .brand { display: flex; gap: 11px; align-items: center; padding: 2px 8px 28px; }
-    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: white; background: var(--accent); }
-    .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -.45px; }
-    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: .02em; }
-    .nav-label { padding: 0 11px 9px; color: #96a09c; text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 700; }
-    .nav { display: grid; gap: 4px; }
-    .nav-button { width: 100%; border: 0; border-radius: 9px; padding: 10px 11px; display: flex; align-items: center; gap: 11px; color: #596560; text-align: left; background: transparent; }
-    .nav-button:hover { background: #f1f5f2; color: var(--ink); }
-    .nav-button.active { color: var(--accent); background: var(--accent-soft); font-weight: 650; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 208px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 26px 0 20px; display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid #bfbfbf; }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 0 22px 22px; }
+    .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 2px; color: white; background: var(--accent); }
+    .brand-name { font-size: 21px; font-weight: 700; letter-spacing: -.4px; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .nav-label { padding: 0 22px 8px; color: #8c8c8c; text-transform: uppercase; letter-spacing: .1em; font-size: 10px; font-weight: 700; }
+    .nav { display: flex; flex-direction: column; }
+    .nav-button { width: 100%; border: 0; border-radius: 0; padding: 7px 22px; display: flex; align-items: center; gap: 11px; color: var(--muted); text-align: left; background: transparent; }
+    .nav-button:hover { background: #f2f2f2; color: var(--ink); }
+    .nav-button.active { color: var(--ink); background: transparent; box-shadow: inset 2px 0 0 var(--ink); font-weight: 700; }
     .nav-button .icon { width: 18px; height: 18px; }
-    .nav-count { margin-left: auto; border-radius: 20px; padding: 2px 7px; color: var(--warning); background: #fbf1df; font-size: 11px; }
+    .nav-count { margin-left: auto; border-radius: 2px; padding: 1px 6px; color: var(--warning); background: #f5ecdc; font-size: 11px; }
     .sidebar-bottom { margin-top: auto; }
-    .privacy-card { margin: 10px 3px 14px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .privacy-card { margin: 10px 22px 14px; padding: 12px 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
     .privacy-title { display: flex; gap: 7px; align-items: center; font-size: 12px; font-weight: 650; }
     .privacy-card p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
-    .user-chip { display: flex; align-items: center; gap: 9px; padding: 11px 8px 3px; border-top: 1px solid var(--line); }
-    .avatar { width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); font-size: 12px; font-weight: 700; }
+    .user-chip { display: flex; align-items: center; gap: 9px; padding: 11px 22px 3px; border-top: 1px solid var(--line); }
+    .avatar { width: 28px; height: 28px; border-radius: 2px; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); font-size: 12px; font-weight: 700; }
     .user-label { font-size: 12px; font-weight: 650; }
     .user-caption { margin-top: 2px; color: var(--muted); font-size: 10px; }
     .main { min-width: 0; }
-    .topbar { height: 68px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.75); }
+    .topbar { min-height: 54px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: var(--panel); }
     .crumb { color: var(--muted); font-size: 12px; }
     .crumb strong { color: var(--ink); font-weight: 650; }
     .top-actions { display: flex; align-items: center; gap: 9px; }
-    .icon-button { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: #5d6964; background: var(--panel); }
-    .icon-button:hover, .secondary:hover { border-color: #c7d1cc; background: #f8faf9; }
-    .content { max-width: 1480px; margin: 0 auto; padding: 31px 34px 60px; zoom: var(--zoom, 1); }
-    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
-    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-    h1 { margin: 7px 0 6px; font-size: 26px; letter-spacing: -.8px; }
+    .build-status { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; color: var(--warning); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .build-status-dot { width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--warning); }
+    body[data-theme="dark"] .build-status { color: #d4aa64; }
+    .icon-button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #bfbfbf; border-radius: 2px; color: var(--ink); background: var(--panel); }
+    .icon-button:hover, .secondary:hover { background: #f2f2f2; }
+    .content { max-width: 1260px; margin: 0 auto; padding: 26px 40px 64px; zoom: var(--zoom, 1); }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 14px; padding: 0 0 18px; border-bottom: 1px solid #bfbfbf; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 5px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -.3px; }
     .subtitle { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .actions { display: flex; gap: 9px; flex-wrap: wrap; }
-    .button { min-height: 37px; padding: 0 13px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 8px; font-size: 12px; font-weight: 650; }
-    .primary { color: white; background: var(--accent); box-shadow: 0 2px 5px color-mix(in srgb, var(--accent) 20%, transparent); }
+    .button { min-height: 36px; padding: 0 13px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid var(--ink); border-radius: 2px; font-size: 13px; font-weight: 700; }
+    .primary { color: white; background: var(--ink); box-shadow: none; }
     .primary:hover { filter: brightness(.95); }
-    .secondary { border-color: var(--line); color: #45514c; background: var(--panel); }
-    .quiet { border-color: transparent; color: var(--accent); background: transparent; }
+    .secondary { border-color: var(--ink); color: var(--ink); background: var(--panel); }
+    .quiet { border-color: #bfbfbf; color: var(--ink); background: transparent; font-weight: 400; }
     .button svg { width: 15px; height: 15px; }
-    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 17px; }
-    .card { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 2px 8px rgba(24,37,34,.025); }
-    .kpi { padding: 17px 18px 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 22px; margin-bottom: 14px; }
+    .card { border: 0; border-top: 1px solid var(--ink); border-radius: 0; background: transparent; box-shadow: none; }
+    .kpi { padding: 13px 0 16px; }
+    .kpi + .kpi { padding-left: 18px; border-left: 1px solid var(--line); }
     .kpi-label { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
-    .kpi-icon { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; color: var(--accent); background: var(--accent-soft); }
-    .kpi-icon.warn { color: var(--warning); background: #fbf1df; }
+    .kpi-icon { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 2px; color: var(--accent); background: transparent; }
+    .kpi-icon.warn { color: var(--warning); background: transparent; }
     .kpi-icon .icon { width: 15px; height: 15px; }
-    .kpi-value { margin-top: 11px; font-size: 25px; font-weight: 720; letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
+    .kpi-value { margin-top: 10px; font-size: 30px; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
     .kpi-foot { margin-top: 5px; color: var(--muted); font-size: 11px; }
-    .dashboard-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 15px; margin-bottom: 17px; }
-    .section-card { min-width: 0; padding: 19px 20px; }
-    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .dashboard-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 0 40px; margin-bottom: 14px; }
+    .section-card { min-width: 0; padding: 16px 0 20px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .section-title { margin: 0; font-size: 14px; letter-spacing: -.15px; }
     .section-meta { color: var(--muted); font-size: 11px; }
     .category-bars { display: grid; gap: 15px; }
     .bar-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 12px; }
     .bar-top span:last-child { color: #606d67; font-variant-numeric: tabular-nums; }
-    .bar-track { height: 7px; overflow: hidden; border-radius: 20px; background: #eef1ef; }
-    .bar-fill { height: 100%; min-width: 2px; border-radius: 20px; background: var(--accent); }
+    .bar-track { height: 5px; overflow: hidden; border-radius: 0; background: #e3e3e3; }
+    .bar-fill { height: 100%; min-width: 2px; border-radius: 0; background: var(--accent); }
     .risk-list { display: grid; }
-    .risk-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f0f2f1; }
+    .risk-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
     .risk-row:last-child { border-bottom: 0; }
     .risk-dot { width: 8px; height: 8px; border-radius: 50%; background: #d48b32; }
     .risk-dot.high { background: #c35b50; }
@@ -98,33 +106,33 @@
     .risk-desc { margin-top: 3px; color: var(--muted); font-size: 10px; }
     .risk-value { color: #46534d; font-size: 11px; font-variant-numeric: tabular-nums; }
     .table-card { overflow: hidden; }
-    .table-toolbar { min-height: 62px; padding: 12px 17px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+    .table-toolbar { min-height: 50px; padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--ink); }
     .table-toolbar-title { font-size: 14px; font-weight: 680; }
     .toolbar-controls { display: flex; align-items: center; gap: 8px; }
     .search { position: relative; }
     .search .icon { position: absolute; top: 9px; left: 10px; width: 15px; height: 15px; color: #89938e; pointer-events: none; }
-    .search input, .select-control { height: 34px; border: 1px solid var(--line); border-radius: 7px; color: #39443f; background: var(--panel); font-size: 11px; }
+    .search input, .select-control { height: 34px; border: 1px solid #bfbfbf; border-radius: 2px; color: var(--ink); background: var(--panel); font-size: 12px; }
     .search input { width: 190px; padding: 0 10px 0 31px; }
     .select-control { max-width: 170px; padding: 0 25px 0 9px; }
     .table-wrap { overflow: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
-    th { padding: 11px 14px; color: #808b85; background: #fbfcfb; font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; }
-    td { padding: 13px 14px; border-top: 1px solid #f0f2f1; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; font-size: 13px; }
+    th { padding: 8px 10px 8px 0; color: var(--muted); background: transparent; border-bottom: 1px solid var(--ink); font-size: 12px; font-weight: 700; }
+    td { padding: 10px 10px 10px 0; border-top: 0; border-bottom: 1px solid var(--line); font-size: 13px; }
     tbody tr { cursor: pointer; }
-    tbody tr:hover { background: #f9fbfa; }
-    .item-primary { font-size: 11px; font-weight: 650; }
-    .item-secondary { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    tbody tr:hover { background: #f7f7f7; }
+    .item-primary { font-size: 13px; font-weight: 700; }
+    .item-secondary { margin-top: 2px; color: var(--muted); font-size: 12px; }
     .number { font-variant-numeric: tabular-nums; text-align: right; }
     th.number { text-align: right; }
-    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 20px; font-size: 10px; font-weight: 650; }
-    .badge.ok { color: #267452; background: #eaf5ee; }
-    .badge.medium { color: #92611a; background: #fbf1df; }
-    .badge.high { color: #a24440; background: #fbebea; }
-    .badge.neutral { color: #64716a; background: #eff2f0; }
-    .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 0; border-radius: 0; font-size: 12px; font-weight: 700; }
+    .badge.ok { color: #3e7a4f; background: transparent; }
+    .badge.medium { color: #9a6b1f; background: transparent; }
+    .badge.high { color: #a33a3a; background: transparent; }
+    .badge.neutral { color: #4a6378; background: transparent; }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .empty { padding: 45px 20px; color: var(--muted); text-align: center; font-size: 12px; }
     .obs-grid { display: grid; gap: 12px; }
-    .observation { padding: 17px 18px; }
+    .observation { padding: 14px 0 17px; }
     .observation-head { display: flex; align-items: flex-start; gap: 12px; }
     .observation-main { min-width: 0; flex: 1; }
     .observation-title { margin: 0; font-size: 13px; font-weight: 680; }
@@ -134,19 +142,22 @@
     .detail-label { color: var(--muted); font-size: 10px; }
     .detail-value { margin-top: 5px; color: #36423d; font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
     .observation-actions { display: flex; gap: 7px; }
-    .small-button { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: #58645e; background: white; font-size: 10px; font-weight: 600; }
+    .small-button { padding: 5px 9px; border: 1px solid #bfbfbf; border-radius: 2px; color: var(--ink); background: white; font-size: 12px; font-weight: 600; }
     .help-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 17px; }
-    .help-nav { padding: 9px; align-self: start; }
-    .help-nav button { width: 100%; border: 0; border-radius: 7px; padding: 9px; color: #596560; background: transparent; text-align: left; font-size: 11px; }
-    .help-nav button.active { color: var(--accent); background: var(--accent-soft); font-weight: 650; }
-    .help-copy { padding: 21px; }
+    .help-nav { padding: 9px 0; align-self: start; }
+    .help-nav button { width: 100%; border: 0; border-radius: 0; padding: 9px; color: var(--muted); background: transparent; text-align: left; font-size: 13px; }
+    .help-nav button.active { color: var(--ink); background: #f2f2f2; font-weight: 700; }
+    .help-copy { padding: 16px 0; }
     .help-copy h2 { font-size: 16px; margin: 0 0 11px; }
     .help-copy h3 { margin: 22px 0 7px; font-size: 12px; }
     .help-copy p, .help-copy li { color: #606d67; font-size: 12px; line-height: 1.7; }
     .help-copy ul { padding-left: 19px; }
+    .help-shot { margin: 18px 0; }
+    .help-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+    .help-shot figcaption { margin-top: 5px; color: var(--muted); font-size: 11px; }
     .shortcut { display: inline-block; min-width: 34px; padding: 3px 6px; border: 1px solid #dce2de; border-radius: 5px; color: #55615b; background: #fafbfa; text-align: center; font-size: 10px; }
-    .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(19,30,26,.38); backdrop-filter: blur(3px); }
-    .dialog { width: min(610px, 100%); max-height: min(90vh, 850px); overflow: auto; border: 1px solid rgba(255,255,255,.6); border-radius: 15px; background: var(--panel); box-shadow: var(--shadow); }
+    .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(26,26,26,.28); }
+    .dialog { width: min(680px, 100%); max-height: min(90vh, 850px); overflow: auto; border: 1px solid var(--ink); border-radius: 2px; background: var(--panel); box-shadow: var(--shadow); }
     .dialog-head { position: sticky; top: 0; z-index: 1; padding: 19px 21px 14px; display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--line); background: var(--panel); }
     .dialog-head h2 { margin: 0; font-size: 16px; }
     .dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
@@ -155,46 +166,64 @@
     .field { display: grid; gap: 6px; }
     .field.wide { grid-column: 1 / -1; }
     .field label { color: #53605a; font-size: 10px; font-weight: 650; }
-    .field input, .field select, .field textarea { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid #dfe5e1; border-radius: 7px; color: var(--ink); background: var(--panel); font-size: 11px; }
+    .check { display: flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 400; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid #bfbfbf; border-radius: 2px; color: var(--ink); background: var(--panel); font-size: 13px; }
     .field textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
     .form-note { margin: 13px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
     .dialog-footer { padding-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
     .detail-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 16px 0; }
-    .detail-metric { padding: 11px; border-radius: 8px; background: #f6f8f7; }
+    .detail-metric { padding: 11px 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
     .detail-metric span { display: block; color: var(--muted); font-size: 10px; }
     .detail-metric strong { display: block; margin-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
-    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 40; max-width: 380px; padding: 12px 15px; border-radius: 9px; color: white; background: #263a33; box-shadow: var(--shadow); font-size: 12px; line-height: 1.5; }
-    .toast.error { background: #9d3934; }
+    .agent-layout { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(0, 1.15fr); gap: 0 40px; align-items: start; }
+    .agent-panel { padding: 15px 0; border-top: 1px solid var(--ink); }
+    .agent-panel textarea { width: 100%; min-height: 120px; padding: 9px; border: 1px solid #bfbfbf; border-radius: 2px; color: var(--ink); background: var(--panel); font: inherit; font-size: 13px; line-height: 1.5; }
+    .agent-result { border-top: 1px solid var(--ink); padding: 15px 0; }
+    .agent-result h2 { font-size: 15px; margin: 0 0 8px; }
+    .agent-output { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; }
+    .agent-steps { margin: 15px 0 0; padding: 0; list-style: none; }
+    .agent-steps li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 12px; }
+    .agent-note { margin: 12px 0 0; padding: 10px 12px; border-left: 2px solid var(--warning); background: #f5ecdc; color: #59431f; font-size: 12px; line-height: 1.5; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 40; max-width: 380px; padding: 12px 15px; border-radius: 2px; color: white; background: var(--ink); box-shadow: var(--shadow); font-size: 13px; line-height: 1.5; }
+    .toast.error { background: #a33a3a; }
     .hidden { display: none !important; }
     body[data-view="compact"] td { padding-top: 8px; padding-bottom: 8px; }
     body[data-view="free"] .table-card { overflow: visible; }
     body[data-theme="dark"] {
-      color-scheme: dark; --ink:#e8eeeb; --muted:#9aa8a1; --line:#34423b; --canvas:#18221e; --panel:#202c26; --sidebar:#1c2722;
-      --accent-soft:#29463a; --shadow:0 12px 34px rgba(0,0,0,.26);
+      color-scheme: dark; --ink:#ededed; --muted:#b5b5b5; --line:#414141; --canvas:#1a1a1a; --panel:#1a1a1a; --sidebar:#1a1a1a;
+      --accent-soft:#293b32; --shadow:0 12px 34px rgba(0,0,0,.4);
     }
-    body[data-theme="dark"] .topbar { background: rgba(32,44,38,.85); }
-    body[data-theme="dark"] .privacy-card, body[data-theme="dark"] .secondary, body[data-theme="dark"] .icon-button,
+    body[data-theme="dark"] .topbar { background: var(--panel); }
+    body[data-theme="dark"] .secondary, body[data-theme="dark"] .icon-button,
     body[data-theme="dark"] .small-button { color: var(--ink); background: var(--panel); border-color: var(--line); }
-    body[data-theme="dark"] th, body[data-theme="dark"] .detail-metric, body[data-theme="dark"] .help-nav button.active { background: #26332c; }
+    body[data-theme="dark"] .primary { color: #1a1a1a; background: #ededed; }
+    body[data-theme="dark"] th, body[data-theme="dark"] .detail-metric { background: transparent; }
+    body[data-theme="dark"] .help-nav button.active { background: #303030; }
     body[data-theme="dark"] td, body[data-theme="dark"] .risk-row, body[data-theme="dark"] .observation-detail { border-color: var(--line); }
-    body[data-theme="dark"] tbody tr:hover, body[data-theme="dark"] .nav-button:hover { background: #28362f; }
-    body[data-theme="dark"] .bar-track { background: #35433b; }
+    body[data-theme="dark"] tbody tr:hover, body[data-theme="dark"] .nav-button:hover { background: #292929; }
+    body[data-theme="dark"] .bar-track { background: #414141; }
+    body[data-theme="dark"] .field input, body[data-theme="dark"] .field select,
+    body[data-theme="dark"] .field textarea, body[data-theme="dark"] .search input,
+    body[data-theme="dark"] .select-control, body[data-theme="dark"] .agent-panel textarea { color: var(--ink); }
+    body[data-theme="dark"] .agent-note { background: #30291e; color: #e5c58a; }
     @media (max-width: 1050px) {
-      .app { grid-template-columns: 210px minmax(0,1fr); }
+      .app { grid-template-columns: 208px minmax(0,1fr); }
       .content { padding: 26px 22px 45px; }
       .topbar { padding: 0 22px; }
       .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .kpi:nth-child(odd) { padding-left: 0; border-left: 0; }
       .dashboard-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 740px) {
+    @media (max-width: 860px) {
       .app { grid-template-columns: 1fr; }
-      .sidebar { position: fixed; z-index: 10; bottom: 0; top: auto; width: 100%; height: auto; padding: 7px 7px max(7px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-right: 0; }
-      .brand, .nav-label, .sidebar-bottom { display: none; }
-      .nav { grid-template-columns: repeat(4, 1fr); gap: 2px; }
-      .nav-button { justify-content: center; flex-direction: column; gap: 3px; padding: 7px 3px; font-size: 9px; }
-      .nav-count { position: absolute; margin: -21px 0 0 28px; padding: 1px 5px; }
-      .topbar { height: 55px; padding: 0 15px; }
-      .content { padding: 22px 14px 88px; }
+      .sidebar { position: static; width: 100%; height: auto; padding: 12px 0 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; border-top: 0; border-right: 0; border-bottom: 1px solid #bfbfbf; }
+      .brand { padding: 0 18px 10px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav { width: 100%; flex-direction: row; overflow-x: auto; }
+      .nav-button { width: auto; flex: 0 0 auto; justify-content: center; padding: 10px 12px; font-size: 13px; }
+      .nav-button.active { box-shadow: inset 0 -2px 0 var(--ink); }
+      .topbar { min-height: 50px; padding: 0 18px; }
+      .content { padding: 8px 18px 48px; }
       .page-heading { flex-direction: column; }
       .page-heading .actions { width: 100%; }
       .page-heading .button { flex: 1; }
@@ -202,22 +231,28 @@
       .kpis { gap: 9px; }
       .kpi { padding: 13px; }
       .kpi-value { font-size: 21px; }
-      .section-card { padding: 15px; }
+      .section-card { padding: 15px 0; }
       .table-toolbar { align-items: flex-start; flex-direction: column; }
       .toolbar-controls { width: 100%; }
       .search { flex: 1; }
       .search input { width: 100%; }
       .help-layout { grid-template-columns: 1fr; }
+      .agent-layout { grid-template-columns: 1fr; }
       .help-nav { display: flex; overflow: auto; }
       .help-nav button { width: auto; flex: 0 0 auto; }
       .observation-detail { grid-template-columns: 1fr; }
     }
     @media (max-width: 420px) {
+      .topbar { gap: 8px; padding: 0 10px; }
+      .crumb { font-size: 10px; white-space: nowrap; }
+      .top-actions { gap: 5px; }
+      .icon-button { width: 30px; height: 30px; }
       .kpis { grid-template-columns: 1fr 1fr; }
       .form-grid { grid-template-columns: 1fr; }
       .field.wide { grid-column: auto; }
       .detail-metrics { grid-template-columns: 1fr 1fr; }
       .top-actions .hide-small { display: none; }
+      .build-status { max-width: 112px; font-size: 10px; white-space: normal; line-height: 1.2; }
     }
   </style>
 </head>
@@ -237,6 +272,7 @@
     <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v5c0 1.7 2.7 3 6 3 .7 0 1.4-.1 2-.2M3 11v5c0 1.7 2.7 3 6 3 .8 0 1.6-.1 2.3-.3M15 11c3.3 0 6 1.3 6 3s-2.7 3-6 3-6-1.3-6-3 2.7-3 6-3Z"/><path d="M9 14v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.3 4.2-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-2.8l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 24 24"><path d="M12 3v3M8 9h8M7 7h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9 17h6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
   <div class="app">
@@ -250,6 +286,7 @@
         <button class="nav-button active" data-view="dashboard"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-grid"/></svg>Overview</button>
         <button class="nav-button" data-view="inventory"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-box"/></svg>Inventory</button>
         <button class="nav-button" data-view="observations"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-clipboard"/></svg>Observations<span class="nav-count" id="navCount">0</span></button>
+        <button class="nav-button" data-view="agent"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-agent"/></svg>Audit copilot</button>
         <button class="nav-button" data-view="help"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-help"/></svg>Help &amp; guide</button>
       </nav>
       <div class="sidebar-bottom">
@@ -264,6 +301,10 @@
       <header class="topbar">
         <div class="crumb">Engagement <span aria-hidden="true">/</span> <strong id="breadcrumb">Overview</strong></div>
         <div class="top-actions">
+          <div class="build-status" role="status" title="Rust/Tauri foundation is implemented; platform build verification is in progress">
+            <span class="build-status-dot" aria-hidden="true"></span>
+            Rust/Tauri · Build verification in progress
+          </div>
           <button class="icon-button hide-small" id="templateButton" title="Download CSV template" aria-label="Download CSV template"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-download"/></svg></button>
           <button class="icon-button" id="settingsButton" title="Display settings" aria-label="Display settings"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-settings"/></svg></button>
           <button class="icon-button" id="topHelpButton" title="Help" aria-label="Help"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-help"/></svg></button>
@@ -272,13 +313,18 @@
       <div id="content" class="content"></div>
     </main>
   </div>
-  <input id="fileInput" class="hidden" type="file" accept=".csv,text/csv">
+  <input id="fileInput" class="hidden" type="file" accept=".csv,.json,.txt,.md,text/csv,application/json,text/plain">
   <div id="modalRoot"></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script src="audit.js"></script>
-  <script>
+  <script type="module">
+    import "./audit.js";
+    import "@fontsource/open-sans/400.css";
+    import "@fontsource/open-sans/600.css";
+    import "@fontsource/open-sans/700.css";
+    import "@fontsource/montserrat/400.css";
     "use strict";
     const STORAGE_KEY = "stocktake.audit.v1";
+    const desktopInvoke = window.__TAURI__?.core?.invoke;
     const SAMPLE_ITEMS = [
       { sku: "EL-2048", description: "Wireless barcode scanner", category: "Electronics", location: "Warehouse A", supplier: "Northstar Supply", quantity: 42, unitCost: 68.5, nrvPerUnit: 82, openingQuantity: 38, openingValue: 2603, cogs: 1240, ageDays: 68, physicalQuantity: 42 },
       { sku: "EL-2091", description: "Compact label printer", category: "Electronics", location: "Warehouse A", supplier: "Northstar Supply", quantity: 16, unitCost: 114, nrvPerUnit: 96, openingQuantity: 21, openingValue: 2394, cogs: 870, ageDays: 224, physicalQuantity: 15 },
@@ -295,17 +341,35 @@
     let reviewFilter = "all";
     let helpTopic = "getting-started";
     let toastTimer;
+    let desktopSaveQueue = Promise.resolve();
+    let agentResult = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { items: SAMPLE_ITEMS.map((item) => ({ ...item })), clarifications: {}, settings: { theme: "light", accent: "#176b52", zoom: 100, density: "normal" } };
+        const defaults = {
+          items: SAMPLE_ITEMS.map((item) => ({ ...item })),
+          clarifications: {},
+          settings: { theme: "light", accent: "#315b4b", background: "#ffffff", zoom: 100, density: "normal" },
+          ai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", hasApiKey: false },
+        };
+        if (!raw) return defaults;
         const saved = JSON.parse(raw);
         if (!Array.isArray(saved.items) || !saved.clarifications || !saved.settings) throw new Error("Saved workspace data is incomplete.");
-        return saved;
+        return {
+          ...defaults,
+          ...saved,
+          settings: { ...defaults.settings, ...saved.settings },
+          ai: { ...defaults.ai, ...saved.ai },
+        };
       } catch (error) {
         setTimeout(() => notify(`Could not load saved workspace: ${error.message}`, true), 0);
-        return { items: SAMPLE_ITEMS.map((item) => ({ ...item })), clarifications: {}, settings: { theme: "light", accent: "#176b52", zoom: 100, density: "normal" } };
+        return {
+          items: SAMPLE_ITEMS.map((item) => ({ ...item })),
+          clarifications: {},
+          settings: { theme: "light", accent: "#315b4b", background: "#ffffff", zoom: 100, density: "normal" },
+          ai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", hasApiKey: false },
+        };
       }
     }
     function saveState() {
@@ -314,6 +378,34 @@
       } catch (error) {
         notify(`Could not save changes in this browser: ${error.message}`, true);
       }
+      if (desktopInvoke) {
+        const workspace = {
+          items: appState.items,
+          clarifications: appState.clarifications,
+          settings: appState.settings,
+        };
+        desktopSaveQueue = desktopSaveQueue
+          .then(() => desktopInvoke("save_workspace", { workspace }))
+          .catch((error) => notify(`Could not save desktop workspace: ${error}`, true));
+      }
+    }
+    async function initializeApp() {
+      if (desktopInvoke) {
+        try {
+          const savedWorkspace = await desktopInvoke("load_workspace");
+          if (savedWorkspace) {
+            appState = {
+              ...appState,
+              ...savedWorkspace,
+              settings: { ...appState.settings, ...savedWorkspace.settings },
+            };
+          }
+          appState.ai = await desktopInvoke("load_ai_settings");
+        } catch (error) {
+          notify(`Could not initialize desktop storage: ${error}`, true);
+        }
+      }
+      render();
     }
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -343,15 +435,16 @@
     function setView(view) {
       activeView = view;
       document.querySelectorAll(".nav-button").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
-      const titles = { dashboard: "Overview", inventory: "Inventory", observations: "Observations", help: "Help & guide" };
+      const titles = { dashboard: "Overview", inventory: "Inventory", observations: "Observations", agent: "Audit copilot", help: "Help & guide" };
       document.getElementById("breadcrumb").textContent = titles[view];
       render();
     }
     function applySettings() {
       document.body.dataset.theme = appState.settings.theme || "light";
       document.body.dataset.view = appState.settings.density || "normal";
-      document.documentElement.style.setProperty("--accent", appState.settings.accent || "#176b52");
-      document.documentElement.style.setProperty("--accent-soft", `${appState.settings.accent || "#176b52"}20`);
+      document.documentElement.style.setProperty("--accent", appState.settings.accent || "#315b4b");
+      document.documentElement.style.setProperty("--accent-soft", `${appState.settings.accent || "#315b4b"}20`);
+      document.body.style.setProperty("--canvas", appState.settings.background || "#ffffff");
       document.documentElement.style.setProperty("--zoom", String((appState.settings.zoom || 100) / 100));
     }
     function getPortfolio() {
@@ -376,6 +469,7 @@
       if (activeView === "dashboard") content.innerHTML = renderDashboard();
       else if (activeView === "inventory") content.innerHTML = renderInventory();
       else if (activeView === "observations") content.innerHTML = renderObservations();
+      else if (activeView === "agent") content.innerHTML = renderAgent();
       else content.innerHTML = renderHelp();
       bindContentEvents();
     }
@@ -388,7 +482,7 @@
       const categories = [...categoryTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
       const maxCategory = Math.max(1, ...categories.map((entry) => Math.abs(entry[1])));
       const latestFlags = flags.slice(0, 4);
-      const buttons = `<button class="button secondary" data-action="template">${icon("download")}Template</button><button class="button primary" data-action="import">${icon("upload")}Import CSV</button>`;
+      const buttons = `<button class="button secondary" data-action="export-report" data-format="xlsx" ${desktopInvoke ? "" : "disabled"}>Export XLSX</button><button class="button secondary" data-action="export-report" data-format="docx" ${desktopInvoke ? "" : "disabled"}>Export DOCX</button><button class="button secondary" data-action="template">${icon("download")}Template</button><button class="button primary" data-action="import">${icon("upload")}Import CSV</button>`;
       return `${pageHeading("Inventory review", "Good morning, auditor", "A clear view of stock value, review signals, and client follow-up.", buttons)}
         <section class="kpis" aria-label="Inventory summary">
           <article class="card kpi"><div class="kpi-label">Closing stock value<span class="kpi-icon">${icon("coins")}</span></div><div class="kpi-value">${money(portfolio.closingValue)}</div><div class="kpi-foot">${portfolio.totalItems} stock lines at reported unit cost</div></article>
@@ -438,7 +532,7 @@
     }
     function renderObservations() {
       const rows = observationRows();
-      const buttons = `<button class="button secondary" data-action="export-observations">${icon("download")}Export observations</button>`;
+      const buttons = `<button class="button secondary" data-action="export-observations">${icon("download")}Export observations</button><button class="button secondary" data-action="export-report" data-format="docx" ${desktopInvoke ? "" : "disabled"}>Findings DOCX</button>`;
       const cards = rows.map(({ item, metrics, label, severity, clarification }) => {
         const allItemFlags = metrics.flags;
         const status = clarification.status || "open";
@@ -449,6 +543,13 @@
         ${rows.length ? `<div class="obs-grid">${cards}</div>` : '<section class="card empty">No flagged items. Import data or review the inventory listing to begin.</section>'}
         <p class="form-note">Observations are generated from the current item data. A cleared status records your conclusion; it does not remove the underlying review signal.</p>`;
     }
+    function renderAgent() {
+      const result = agentResult
+        ? `<section class="agent-result"><h2>Report draft</h2><div class="agent-output">${escapeHTML(agentResult.summary)}</div><div class="agent-note">${escapeHTML(agentResult.disclaimer)}</div><h2 style="margin-top:20px">Review suggestions</h2><div class="agent-output">${escapeHTML(agentResult.reviewDraft)}</div><ul class="agent-steps">${agentResult.steps.map((step) => `<li><strong>${escapeHTML(step.name)}</strong> · ${escapeHTML(step.result)}</li>`).join("")}</ul></section>`
+        : '<section class="agent-result"><h2>Ready for review</h2><p class="subtitle">Run a bounded review to generate client clarification suggestions and a report draft. No inventory values or conclusions will be changed.</p></section>';
+      return `${pageHeading("Assisted review", "Audit copilot", "A human-reviewed workflow for evidence-based inventory follow-up.", `<button class="button secondary" data-action="open-settings">${icon("settings")}Agent settings</button>`)}
+        <div class="agent-layout"><section class="agent-panel"><h2>Ask the review team</h2><label class="field" for="agentGoal"><span>Review request</span><textarea id="agentGoal" maxlength="2000" placeholder="e.g. Prioritize material NRV and count-variance items; suggest evidence to request.">Review the flagged inventory items and draft neutral questions for client clarification.</textarea></label><div class="actions"><button class="button primary" data-action="run-agent" ${desktopInvoke ? "" : "disabled"}>${icon("agent")}Run review agents</button></div><p class="agent-note">When you run the agents, inventory lines and clarifications are sent to the model endpoint configured in Settings. The API key is kept in the Windows credential store. Review all outputs before using them; agents cannot edit records or issue audit conclusions.</p>${desktopInvoke ? `<p class="form-note">Provider: ${escapeHTML(appState.ai?.model || "not configured")} · ${appState.ai?.hasApiKey ? "API key saved" : "API key not configured"}</p>` : '<p class="form-note">Agent calls are available in the installed Tauri desktop app, not in the browser-only preview.</p>'}</section>${result}</div>`;
+    }
     function renderHelp() {
       const topics = [
         ["getting-started", "Getting started"],
@@ -458,11 +559,11 @@
         ["shortcuts", "Shortcuts & display"],
       ];
       const body = {
-        "getting-started": `<h2>Start an inventory review</h2><p>Stocktake helps organize a first-pass, item-level review of a client inventory listing. Begin with the included illustrative data, download the CSV template, or import a client stock file.</p><h3>Suggested workflow</h3><ol><li>Preserve the original client file and confirm its period, completeness, currency, and source.</li><li>Import the stock listing and inspect any review signals against source evidence.</li><li>Record client explanations in the observation sheet; keep the underlying support with the engagement file.</li><li>Export the listing and observations for further audit procedures and reporting.</li></ol><p><strong>Important:</strong> this is a preparation aid, not an audit opinion or a substitute for professional judgment.</p>`,
-        importing: `<h2>Import a stock listing</h2><p>Choose <strong>Import CSV</strong> or download the template. Required columns are SKU, description, quantity, and unit cost. Optional columns include NRV per unit, opening inventory value, opening quantity, COGS, stock age, physical count quantity, category, location, and supplier.</p><p>Column names are case-insensitive and common aliases are recognized. Quoted fields can contain commas and line breaks. Invalid required values reject the whole file; fix the source or template and import again. A matching SKU updates the existing row; other SKUs are added.</p><p>Use one consistent currency and numeric convention. Export a backup before replacing browser data or moving to another device.</p>`,
+        "getting-started": `<h2>Start an inventory review</h2><p>Stocktake helps organize a first-pass, item-level review of a client inventory listing. Begin with the included illustrative data, download the CSV template, or import a client stock file.</p><figure class="help-shot"><img src="/help/dashboard.png" alt="Stocktake overview showing inventory KPIs, review signals, and stock value by category"><figcaption>Overview: review portfolio metrics and high-priority signals before opening the inventory listing.</figcaption></figure><h3>Suggested workflow</h3><ol><li>Preserve the original client file and confirm its period, completeness, currency, and source.</li><li>Import the stock listing and inspect any review signals against source evidence.</li><li>Record client explanations in the observation sheet; keep the underlying support with the engagement file.</li><li>Export the listing and observations for further audit procedures and reporting.</li></ol><p><strong>Important:</strong> this is a preparation aid, not an audit opinion or a substitute for professional judgment.</p>`,
+        importing: `<h2>Import a stock listing</h2><p>Choose <strong>Import CSV</strong> or download the template. Required columns are SKU, description, quantity, and unit cost. Optional columns include NRV per unit, opening inventory value, opening quantity, COGS, stock age, physical count quantity, category, location, and supplier.</p><figure class="help-shot"><img src="/help/inventory.png" alt="Stocktake inventory listing with search, category and review filters, and item-level audit checks"><figcaption>Inventory: search and filter imported items, then select a row to inspect its metrics.</figcaption></figure><p>Column names are case-insensitive and common aliases are recognized. Quoted fields can contain commas and line breaks. The desktop app accepts CSV, JSON, and labeled plain text; invalid required values reject the whole file. A matching SKU updates the existing row; other SKUs are added.</p><p>Use one consistent currency and numeric convention. Export a backup before replacing browser data or moving to another device.</p>`,
         methodology: `<h2>What the checks calculate</h2><ul><li><strong>Closing stock value:</strong> quantity on hand × reported unit cost.</li><li><strong>Potential NRV write-down:</strong> max(0, quantity × unit cost − quantity × NRV per unit), for positive quantities.</li><li><strong>Inventory turnover:</strong> total provided COGS ÷ average opening and closing inventory value, only when opening values and COGS are available for the listing.</li><li><strong>Days in inventory:</strong> 365 ÷ turnover, at item level when item COGS and opening value are available.</li><li><strong>Review signals:</strong> negative stock, NRV below cost, age of 180 days or more, and a non-zero physical-count variance.</li></ul><p>Opening value may be entered directly; if only opening quantity is supplied, the app estimates opening value using closing unit cost. Review the assumptions. The checks do not determine whether NRV is supportable, whether items are obsolete, or whether a write-down is required under the applicable accounting framework.</p><p>Amounts are displayed using a USD formatting convention. The source currency is not inferred or converted.</p>`,
         clarifications: `<h2>Clarification and resolution log</h2><p>Open an observation and select <strong>Update</strong> to record a client response or auditor note and set its status to Open, Client responded, or Cleared. Notes are linked to the item SKU and saved in this browser.</p><p>Keep dated client correspondence, valuation support, count records, and other evidence in the engagement's approved file system. The app is not a document repository; changing an SKU may require re-linking its clarification.</p><p>Export observations as CSV to share or continue the review. A cleared status is a reviewer-recorded outcome; it does not suppress a current flag.</p>`,
-        shortcuts: `<h2>Keyboard shortcuts & display</h2><ul><li><span class="shortcut">/</span> Focus inventory search.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">O</span> Import a CSV listing.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">E</span> Export the current inventory listing.</li><li><span class="shortcut">?</span> Open this guide.</li><li><span class="shortcut">Esc</span> Close the open dialog.</li></ul><p>Use the display settings to adjust zoom, accent color, light/dark theme, and Normal/Compact/Free table view. These settings are saved locally.</p>`,
+        shortcuts: `<h2>Keyboard shortcuts & display</h2><ul><li><span class="shortcut">/</span> Focus inventory search.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">O</span> Import a CSV listing.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">E</span> Export the current inventory listing.</li><li><span class="shortcut">?</span> Open this guide.</li><li><span class="shortcut">Esc</span> Close the open dialog.</li></ul><p>Use the display settings to adjust zoom, accent and background colors, light/dark theme, and Normal/Compact/Free table view. These settings are saved locally.</p>`,
       };
       return `${pageHeading("Support", "Help & user guide", "Practical guidance for preparing and reviewing an inventory audit listing.")}<div class="help-layout"><nav class="card help-nav" aria-label="Help topics">${topics.map(([id, label]) => `<button data-action="help-topic" data-topic="${id}" class="${helpTopic === id ? "active" : ""}">${label}</button>`).join("")}</nav><article class="card help-copy">${body[helpTopic] || body["getting-started"]}</article></div>`;
     }
@@ -537,20 +638,58 @@
       });
     }
     function openSettings() {
+      const ai = appState.ai || { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", hasApiKey: false, mcpEndpoint: "", hasMcpApiKey: false };
+      const desktopEnabled = Boolean(desktopInvoke);
       const body = `<form id="settingsForm"><div class="form-grid">
         <div class="field"><label for="setting-theme">Appearance</label><select id="setting-theme" name="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
         <div class="field"><label for="setting-density">Table view</label><select id="setting-density" name="density"><option value="normal">Normal</option><option value="compact">Compact</option><option value="free">Free</option></select></div>
-        <div class="field"><label for="setting-accent">Accent color</label><input id="setting-accent" name="accent" type="color" value="${escapeHTML(appState.settings.accent || "#176b52")}"></div>
+        <div class="field"><label for="setting-accent">Accent color</label><input id="setting-accent" name="accent" type="color" value="${escapeHTML(appState.settings.accent || "#315b4b")}"></div>
+        <div class="field"><label for="setting-background">Background color</label><input id="setting-background" name="background" type="color" value="${escapeHTML(appState.settings.background || "#ffffff")}"></div>
         <div class="field"><label for="setting-zoom">Zoom · <span id="zoomLabel">${appState.settings.zoom || 100}%</span></label><input id="setting-zoom" name="zoom" type="range" min="85" max="120" step="5" value="${appState.settings.zoom || 100}"></div>
-      </div><p class="form-note">Display preferences are saved in this browser. AI/API credentials are not collected or stored by this prototype.</p><div class="dialog-footer"><button type="button" class="button secondary" data-action="close-modal">Cancel</button><button type="submit" class="button primary">Save preferences</button></div></form>`;
+        <div class="field wide"><label for="setting-ai-url">OpenAI-compatible model endpoint</label><input id="setting-ai-url" name="baseUrl" type="url" value="${escapeHTML(ai.baseUrl)}" ${desktopEnabled ? "" : "disabled"}></div>
+        <div class="field"><label for="setting-ai-model">Model</label><input id="setting-ai-model" name="model" value="${escapeHTML(ai.model)}" ${desktopEnabled ? "" : "disabled"}></div>
+        <div class="field"><label for="setting-ai-key">Model API key</label><input id="setting-ai-key" name="apiKey" type="password" autocomplete="new-password" placeholder="${ai.hasApiKey ? "Saved securely; leave blank to keep" : "Enter key in desktop app"}" ${desktopEnabled ? "" : "disabled"}></div>
+        <div class="field wide"><label class="check"><input name="removeApiKey" type="checkbox" ${desktopEnabled ? "" : "disabled"}> Remove saved model API key</label></div>
+        <div class="field wide"><label for="setting-mcp-url">Remote MCP server endpoint</label><input id="setting-mcp-url" name="mcpEndpoint" type="url" value="${escapeHTML(ai.mcpEndpoint || "")}" placeholder="https://your-mcp-server.example/mcp" ${desktopEnabled ? "" : "disabled"}></div>
+        <div class="field"><label for="setting-mcp-key">MCP API key</label><input id="setting-mcp-key" name="mcpApiKey" type="password" autocomplete="new-password" placeholder="${ai.hasMcpApiKey ? "Saved securely; leave blank to keep" : "Enter key in desktop app"}" ${desktopEnabled ? "" : "disabled"}></div>
+        <div class="field"><label class="check"><input name="removeMcpApiKey" type="checkbox" ${desktopEnabled ? "" : "disabled"}> Remove saved MCP key</label></div>
+      </div><div class="actions"><button type="button" id="testMcpButton" class="button secondary" ${desktopEnabled ? "" : "disabled"}>Test MCP connection</button></div><p class="form-note">Display preferences are saved locally. API keys are stored in Windows Credential Manager in the desktop build and are never saved in browser storage. Agent runs and MCP connection tests send data only to the endpoints you configure.</p><div class="dialog-footer"><button type="button" class="button secondary" data-action="close-modal">Cancel</button><button type="submit" class="button primary">Save preferences</button></div></form>`;
       openModal("Display settings", "Personalize this local workspace.", body);
       const form = document.getElementById("settingsForm");
       form.theme.value = appState.settings.theme || "light";
       form.density.value = appState.settings.density || "normal";
       form.zoom.addEventListener("input", () => { document.getElementById("zoomLabel").textContent = `${form.zoom.value}%`; });
-      form.addEventListener("submit", (event) => {
+      document.getElementById("testMcpButton").addEventListener("click", async () => {
+        try {
+          const message = await desktopInvoke("test_mcp_connection");
+          notify(message);
+        } catch (error) {
+          notify(`MCP connection failed: ${error}`, true);
+        }
+      });
+      form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        appState.settings = { theme: form.theme.value, density: form.density.value, accent: form.accent.value, zoom: Number(form.zoom.value) };
+        if (desktopEnabled) {
+          try {
+            appState.ai = await desktopInvoke("save_ai_settings", {
+              settings: {
+                baseUrl: form.baseUrl.value,
+                model: form.model.value,
+                apiKey: form.apiKey.value,
+                removeApiKey: form.removeApiKey.checked,
+                mcpEndpoint: form.mcpEndpoint.value,
+                mcpApiKey: form.mcpApiKey.value,
+                removeMcpApiKey: form.removeMcpApiKey.checked,
+              },
+            });
+          } catch (error) {
+            notify(`Could not save agent settings: ${error}`, true);
+            return;
+          }
+        } else {
+          appState.ai = { ...appState.ai, baseUrl: form.baseUrl.value, model: form.model.value };
+        }
+        appState.settings = { theme: form.theme.value, density: form.density.value, accent: form.accent.value, background: form.background.value, zoom: Number(form.zoom.value) };
         saveState();
         closeModal();
         render();
@@ -592,6 +731,33 @@
       downloadFile("stocktake-observations.csv", [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n"));
       notify("Observation CSV exported.");
     }
+    async function exportReport(format) {
+      if (!desktopInvoke) {
+        notify("XLSX and DOCX report generation is available in the installed desktop app.", true);
+        return;
+      }
+      try {
+        const path = await window.__TAURI__.dialog.save({
+          defaultPath: `stocktake-findings.${format}`,
+          filters: [{ name: `${format.toUpperCase()} report`, extensions: [format] }],
+        });
+        if (!path) return;
+        await desktopInvoke("export_report", {
+          request: {
+            format,
+            path,
+            workspace: {
+              items: appState.items,
+              clarifications: appState.clarifications,
+              settings: appState.settings,
+            },
+          },
+        });
+        notify(`${format.toUpperCase()} findings report exported.`);
+      } catch (error) {
+        notify(`Could not export report: ${error}`, true);
+      }
+    }
     function downloadTemplate() {
       const headers = ["sku", "description", "category", "location", "supplier", "quantity", "unit_cost", "nrv_per_unit", "opening_quantity", "opening_inventory_value", "cogs", "age_days", "physical_quantity"];
       const sample = ["EX-001", "Example stock item", "Category", "Main warehouse", "Example supplier", "12", "10.50", "12.00", "10", "105.00", "80.00", "45", "12"];
@@ -600,10 +766,22 @@
     }
     function importCSV(file) {
       const reader = new FileReader();
-      reader.onerror = () => notify("Could not read the selected CSV file.", true);
-      reader.onload = () => {
+      reader.onerror = () => notify("Could not read the selected inventory file.", true);
+      reader.onload = async () => {
         try {
-          const imported = AuditCore.parseCSV(reader.result);
+          const format = file.name.split(".").pop().toLowerCase();
+          let imported;
+          if (desktopInvoke) {
+            imported = await desktopInvoke("normalize_import", {
+              request: { text: String(reader.result), format },
+            });
+          } else if (format === "csv") {
+            imported = AuditCore.parseCSV(reader.result);
+          } else if (format === "json") {
+            imported = JSON.parse(reader.result).map((item) => AuditCore.normalizeItem(item));
+          } else {
+            throw new Error("The browser preview supports CSV and JSON. Text intake requires the desktop app.");
+          }
           const existing = new Map(appState.items.map((item, index) => [item.sku.toLowerCase(), index]));
           let updated = 0;
           imported.forEach((item) => {
@@ -635,6 +813,33 @@
         <div class="detail-label">Review signals</div><div class="flag-list">${flags}</div><div class="dialog-footer"><button class="button secondary" data-action="close-modal">Close</button><button class="button primary" data-action="edit-item" data-sku="${escapeHTML(item.sku)}">Edit item &amp; clarification</button></div>`;
       openModal(`${escapeHTML(item.sku)} · ${escapeHTML(item.description)}`, "Item-level screening metrics, based on the reported listing.", body);
     }
+    async function runAgentReview() {
+      if (!desktopInvoke) {
+        notify("Run the installed Tauri desktop app to use the configured AI agent.", true);
+        return;
+      }
+      const button = document.querySelector('[data-action="run-agent"]');
+      const goal = document.getElementById("agentGoal").value;
+      button.disabled = true;
+      button.textContent = "Running review agents…";
+      try {
+        agentResult = await desktopInvoke("run_inventory_agents", {
+          request: {
+            goal,
+            workspace: {
+              items: appState.items,
+              clarifications: appState.clarifications,
+              settings: appState.settings,
+            },
+          },
+        });
+        render();
+      } catch (error) {
+        notify(`Agent run failed: ${error}`, true);
+        button.disabled = false;
+        button.textContent = "Run review agents";
+      }
+    }
     function bindContentEvents() {
       document.getElementById("content").addEventListener("click", (event) => {
         const target = event.target.closest("[data-action]");
@@ -642,6 +847,7 @@
         const action = target.dataset.action;
         if (action === "import") document.getElementById("fileInput").click();
         else if (action === "template") downloadTemplate();
+        else if (action === "export-report") exportReport(target.dataset.format);
         else if (action === "export-inventory") exportInventory();
         else if (action === "export-observations") exportObservations();
         else if (action === "view-inventory") setView("inventory");
@@ -649,6 +855,8 @@
         else if (action === "add-item") openItemForm();
         else if (action === "edit-clarification" || action === "edit-item") openItemForm(target.dataset.sku);
         else if (action === "item-detail") showItemDetail(target.dataset.sku);
+        else if (action === "open-settings") openSettings();
+        else if (action === "run-agent") runAgentReview();
         else if (action === "help-topic") {
           helpTopic = target.dataset.topic;
           render();
@@ -695,7 +903,7 @@
         exportInventory();
       }
     });
-    render();
+    initializeApp();
   </script>
 </body>
 </html>

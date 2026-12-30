@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+target
+dist
+src-tauri/target
+docs
+tests
+*.docx
