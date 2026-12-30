@@ -29,7 +29,7 @@
     "active": true,
     "targets": ["nsis"],
     "category": "Productivity",
-    "icon": ["icons/icon.ico"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
     "shortDescription": "Private inventory audit workbench",
     "longDescription": "Local-first inventory analysis and audit follow-up."
   }

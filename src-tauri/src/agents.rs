@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use stocktake_core::{analyze_portfolio, validate_workspace, Workspace};
 use std::{fs, path::PathBuf};
+use stocktake_core::{analyze_portfolio, validate_workspace, Workspace};
 use tauri::{AppHandle, Manager};
 
 const KEYRING_SERVICE: &str = "com.stocktake.inventory-audit";
@@ -91,7 +91,9 @@ fn validate_endpoint(base_url: &str, model: &str) -> Result<(), String> {
             .host_str()
             .is_some_and(|host| matches!(host, "localhost" | "127.0.0.1" | "::1"));
     if !secure && !local_http {
-        return Err("The model endpoint must use HTTPS (HTTP is allowed for localhost only).".into());
+        return Err(
+            "The model endpoint must use HTTPS (HTTP is allowed for localhost only).".into(),
+        );
     }
     if model.trim().is_empty() || model.len() > 120 {
         return Err("Enter a model name between 1 and 120 characters.".into());
@@ -182,9 +184,13 @@ pub fn save_settings(
         #[cfg(windows)]
         keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT)
             .and_then(|entry| entry.set_password(settings.api_key.trim()))
-            .map_err(|error| format!("Could not save the API key to Windows Credential Manager: {error}"))?;
+            .map_err(|error| {
+                format!("Could not save the API key to Windows Credential Manager: {error}")
+            })?;
         #[cfg(not(windows))]
-        return Err("Secure API-key storage is currently available in the Windows desktop build.".into());
+        return Err(
+            "Secure API-key storage is currently available in the Windows desktop build.".into(),
+        );
     }
     if settings.remove_api_key {
         #[cfg(windows)]
@@ -195,20 +201,28 @@ pub fn save_settings(
                 Ok(()) => {}
                 Err(keyring::Error::NoEntry) => {}
                 Err(error) => {
-                    return Err(format!("Could not remove the API key from secure storage: {error}"))
+                    return Err(format!(
+                        "Could not remove the API key from secure storage: {error}"
+                    ))
                 }
             }
         }
         #[cfg(not(windows))]
-        return Err("Secure API-key storage is currently available in the Windows desktop build.".into());
+        return Err(
+            "Secure API-key storage is currently available in the Windows desktop build.".into(),
+        );
     }
     if !settings.mcp_api_key.trim().is_empty() {
         #[cfg(windows)]
         keyring::Entry::new(KEYRING_SERVICE, MCP_KEYRING_ACCOUNT)
             .and_then(|entry| entry.set_password(settings.mcp_api_key.trim()))
-            .map_err(|error| format!("Could not save the MCP key to Windows Credential Manager: {error}"))?;
+            .map_err(|error| {
+                format!("Could not save the MCP key to Windows Credential Manager: {error}")
+            })?;
         #[cfg(not(windows))]
-        return Err("Secure API-key storage is currently available in the Windows desktop build.".into());
+        return Err(
+            "Secure API-key storage is currently available in the Windows desktop build.".into(),
+        );
     }
     if settings.remove_mcp_api_key {
         #[cfg(windows)]
@@ -218,12 +232,16 @@ pub fn save_settings(
             match entry.delete_credential() {
                 Ok(()) | Err(keyring::Error::NoEntry) => {}
                 Err(error) => {
-                    return Err(format!("Could not remove the MCP key from secure storage: {error}"))
+                    return Err(format!(
+                        "Could not remove the MCP key from secure storage: {error}"
+                    ))
                 }
             }
         }
         #[cfg(not(windows))]
-        return Err("Secure API-key storage is currently available in the Windows desktop build.".into());
+        return Err(
+            "Secure API-key storage is currently available in the Windows desktop build.".into(),
+        );
     }
     let path = settings_path(app)?;
     let data = serde_json::to_vec_pretty(&StoredAiSettings {
@@ -258,7 +276,10 @@ fn get_mcp_api_key() -> Result<String, String> {
     }
     #[cfg(not(windows))]
     {
-        Err("Secure MCP API-key storage is currently available in the Windows desktop build.".into())
+        Err(
+            "Secure MCP API-key storage is currently available in the Windows desktop build."
+                .into(),
+        )
     }
 }
 

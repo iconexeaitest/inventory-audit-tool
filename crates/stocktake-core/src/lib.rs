@@ -140,9 +140,7 @@ fn field_for_header(header: &str) -> Option<&'static str> {
             Some("quantity")
         }
         "unit cost" | "cost per unit" | "average cost" | "unit price" => Some("unit_cost"),
-        "nrv" | "nrv per unit" | "net realizable value" | "selling price" => {
-            Some("nrv_per_unit")
-        }
+        "nrv" | "nrv per unit" | "net realizable value" | "selling price" => Some("nrv_per_unit"),
         "opening quantity" | "opening qty" | "opening stock" => Some("opening_quantity"),
         "opening inventory value" | "opening value" | "opening stock value" => {
             Some("opening_value")
@@ -183,12 +181,10 @@ fn item_from_values(
             "Row {row}: SKU and description are required."
         )));
     }
-    let quantity = parse_number(value("quantity"), "quantity", row)?.ok_or_else(|| {
-        CoreError::InvalidData(format!("Row {row}: quantity is required."))
-    })?;
-    let unit_cost = parse_number(value("unit_cost"), "unit cost", row)?.ok_or_else(|| {
-        CoreError::InvalidData(format!("Row {row}: unit cost is required."))
-    })?;
+    let quantity = parse_number(value("quantity"), "quantity", row)?
+        .ok_or_else(|| CoreError::InvalidData(format!("Row {row}: quantity is required.")))?;
+    let unit_cost = parse_number(value("unit_cost"), "unit cost", row)?
+        .ok_or_else(|| CoreError::InvalidData(format!("Row {row}: unit cost is required.")))?;
     Ok(InventoryItem {
         sku,
         description,
@@ -243,9 +239,7 @@ pub fn parse_inventory_csv(text: &str) -> Result<Vec<InventoryItem>, CoreError> 
         let values = indexes
             .iter()
             .filter_map(|(field, column)| {
-                record
-                    .get(*column)
-                    .map(|value| (*field, value.to_string()))
+                record.get(*column).map(|value| (*field, value.to_string()))
             })
             .collect::<BTreeMap<_, _>>();
         let item = item_from_values(&values, index + 2)?;
@@ -321,14 +315,12 @@ pub fn analyze_item(item: &InventoryItem) -> ItemMetrics {
     let value = quantity * unit_cost;
     let nrv_value = item.nrv_per_unit.map(|nrv| quantity * nrv);
     let write_down = nrv_value.map(|nrv| (value - nrv).max(0.0));
-    let opening_value =
-        item.opening_value
-            .or_else(|| item.opening_quantity.map(|opening| opening * unit_cost));
+    let opening_value = item
+        .opening_value
+        .or_else(|| item.opening_quantity.map(|opening| opening * unit_cost));
     let average_inventory = opening_value.map(|opening| (opening + value) / 2.0);
     let turnover = item.cogs.and_then(|cogs| {
-        average_inventory.and_then(|average| {
-            (average > 0.0).then_some(cogs / average)
-        })
+        average_inventory.and_then(|average| (average > 0.0).then_some(cogs / average))
     });
     let variance = item.physical_quantity.map(|physical| physical - quantity);
     let mut flags = Vec::new();
@@ -446,7 +438,11 @@ mod tests {
         assert_eq!(metrics.opening_value, Some(96.0));
         assert_eq!(metrics.turnover, Some(60.0 / 108.0));
         assert_eq!(
-            metrics.flags.iter().map(|flag| flag.kind.as_str()).collect::<Vec<_>>(),
+            metrics
+                .flags
+                .iter()
+                .map(|flag| flag.kind.as_str())
+                .collect::<Vec<_>>(),
             ["nrv-shortfall", "aged-stock", "count-variance"]
         );
     }

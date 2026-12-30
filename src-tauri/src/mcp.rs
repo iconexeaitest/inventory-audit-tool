@@ -1,7 +1,6 @@
 use serde_json::{json, Value};
 use std::{
-    env,
-    fs,
+    env, fs,
     io::{self, BufRead, Write},
     path::PathBuf,
 };
@@ -14,9 +13,9 @@ fn workspace_path() -> Result<PathBuf, String> {
     #[cfg(windows)]
     let base = env::var_os("APPDATA").map(PathBuf::from);
     #[cfg(not(windows))]
-    let base = env::var_os("XDG_DATA_HOME").map(PathBuf::from).or_else(|| {
-        env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share"))
-    });
+    let base = env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")));
     base.map(|path| path.join("com.stocktake.inventory-audit/workspace.json"))
         .ok_or_else(|| "Could not locate Stocktake's local workspace.".into())
 }
@@ -57,11 +56,15 @@ fn call_tool(name: &str) -> Result<Value, String> {
             "potentialWriteDown": portfolio.potential_write_down,
             "turnover": portfolio.turnover
         })),
-        "review_flags" => Ok(json!(portfolio.lines.iter().map(|line| json!({
-            "sku": line.item.sku,
-            "description": line.item.description,
-            "flags": line.metrics.flags
-        })).collect::<Vec<_>>())),
+        "review_flags" => Ok(json!(portfolio
+            .lines
+            .iter()
+            .map(|line| json!({
+                "sku": line.item.sku,
+                "description": line.item.description,
+                "flags": line.metrics.flags
+            }))
+            .collect::<Vec<_>>())),
         _ => Err(format!("Unknown Stocktake tool: {name}")),
     }
 }

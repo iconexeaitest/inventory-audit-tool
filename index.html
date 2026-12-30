@@ -27,7 +27,7 @@
     h1, h2, h3, .brand-name { font-family: "Open Sans", Arial, sans-serif; }
     .brand-sub, .nav-label, .user-caption { font-family: Montserrat, "Open Sans", sans-serif; }
     .nav-button { font-family: "Open Sans", Arial, sans-serif; font-weight: 700; }
-    .kpi-value, .detail-metric strong { font-family: "Courier New", monospace; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kpi-value, .detail-metric strong { color: var(--accent); font-family: "Courier New", monospace; font-weight: 700; font-variant-numeric: tabular-nums; }
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -350,7 +350,7 @@
         const defaults = {
           items: SAMPLE_ITEMS.map((item) => ({ ...item })),
           clarifications: {},
-          settings: { theme: "light", accent: "#315b4b", background: "#ffffff", zoom: 100, density: "normal" },
+          settings: { theme: "light", accent: "#315b4b", background: null, zoom: 100, density: "normal" },
           ai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", hasApiKey: false },
         };
         if (!raw) return defaults;
@@ -367,7 +367,7 @@
         return {
           items: SAMPLE_ITEMS.map((item) => ({ ...item })),
           clarifications: {},
-          settings: { theme: "light", accent: "#315b4b", background: "#ffffff", zoom: 100, density: "normal" },
+          settings: { theme: "light", accent: "#315b4b", background: null, zoom: 100, density: "normal" },
           ai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", hasApiKey: false },
         };
       }
@@ -444,7 +444,11 @@
       document.body.dataset.view = appState.settings.density || "normal";
       document.documentElement.style.setProperty("--accent", appState.settings.accent || "#315b4b");
       document.documentElement.style.setProperty("--accent-soft", `${appState.settings.accent || "#315b4b"}20`);
-      document.body.style.setProperty("--canvas", appState.settings.background || "#ffffff");
+      if (appState.settings.background) {
+        document.body.style.setProperty("--canvas", appState.settings.background);
+      } else {
+        document.body.style.removeProperty("--canvas");
+      }
       document.documentElement.style.setProperty("--zoom", String((appState.settings.zoom || 100) / 100));
     }
     function getPortfolio() {
@@ -644,7 +648,7 @@
         <div class="field"><label for="setting-theme">Appearance</label><select id="setting-theme" name="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
         <div class="field"><label for="setting-density">Table view</label><select id="setting-density" name="density"><option value="normal">Normal</option><option value="compact">Compact</option><option value="free">Free</option></select></div>
         <div class="field"><label for="setting-accent">Accent color</label><input id="setting-accent" name="accent" type="color" value="${escapeHTML(appState.settings.accent || "#315b4b")}"></div>
-        <div class="field"><label for="setting-background">Background color</label><input id="setting-background" name="background" type="color" value="${escapeHTML(appState.settings.background || "#ffffff")}"></div>
+        <div class="field"><label for="setting-background">Background color</label><input id="setting-background" name="background" type="color" value="${escapeHTML(appState.settings.background || (appState.settings.theme === "dark" ? "#1a1a1a" : "#ffffff"))}"></div>
         <div class="field"><label for="setting-zoom">Zoom · <span id="zoomLabel">${appState.settings.zoom || 100}%</span></label><input id="setting-zoom" name="zoom" type="range" min="85" max="120" step="5" value="${appState.settings.zoom || 100}"></div>
         <div class="field wide"><label for="setting-ai-url">OpenAI-compatible model endpoint</label><input id="setting-ai-url" name="baseUrl" type="url" value="${escapeHTML(ai.baseUrl)}" ${desktopEnabled ? "" : "disabled"}></div>
         <div class="field"><label for="setting-ai-model">Model</label><input id="setting-ai-model" name="model" value="${escapeHTML(ai.model)}" ${desktopEnabled ? "" : "disabled"}></div>
@@ -659,6 +663,8 @@
       form.theme.value = appState.settings.theme || "light";
       form.density.value = appState.settings.density || "normal";
       form.zoom.addEventListener("input", () => { document.getElementById("zoomLabel").textContent = `${form.zoom.value}%`; });
+      let backgroundChanged = false;
+      form.background.addEventListener("input", () => { backgroundChanged = true; });
       document.getElementById("testMcpButton").addEventListener("click", async () => {
         try {
           const message = await desktopInvoke("test_mcp_connection");
@@ -689,7 +695,7 @@
         } else {
           appState.ai = { ...appState.ai, baseUrl: form.baseUrl.value, model: form.model.value };
         }
-        appState.settings = { theme: form.theme.value, density: form.density.value, accent: form.accent.value, background: form.background.value, zoom: Number(form.zoom.value) };
+        appState.settings = { theme: form.theme.value, density: form.density.value, accent: form.accent.value, background: backgroundChanged ? form.background.value : appState.settings.background, zoom: Number(form.zoom.value) };
         saveState();
         closeModal();
         render();

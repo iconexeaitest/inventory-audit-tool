@@ -113,4 +113,5 @@ team.
 
 ## License
 
-MIT. See [`LICENSE`](./LICENSE).
+The application is MIT licensed. Bundled Open Sans and Montserrat fonts are
+under the SIL Open Font License; see [`licenses/`](./licenses/).

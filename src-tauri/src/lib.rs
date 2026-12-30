@@ -76,8 +76,10 @@ struct ImportRequest {
 #[tauri::command]
 fn normalize_import(request: ImportRequest) -> Result<Vec<InventoryItem>, String> {
     let items = match request.format.to_ascii_lowercase().as_str() {
-        "csv" => parse_inventory_csv(&request.text),
-        "txt" | "text" | "md" => parse_unstructured_text(&request.text),
+        "csv" => parse_inventory_csv(&request.text).map_err(|error| error.to_string()),
+        "txt" | "text" | "md" => {
+            parse_unstructured_text(&request.text).map_err(|error| error.to_string())
+        }
         "json" => serde_json::from_str::<Vec<InventoryItem>>(&request.text)
             .map_err(|error| format!("Invalid inventory JSON: {error}"))
             .and_then(|items| {
@@ -91,7 +93,7 @@ fn normalize_import(request: ImportRequest) -> Result<Vec<InventoryItem>, String
             }),
         other => return Err(format!("Unsupported import format: {other}")),
     };
-    items.map_err(|error| error.to_string())
+    items
 }
 
 #[tauri::command]

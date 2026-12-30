@@ -32,8 +32,13 @@ test("help guide contains workflow instructions and screenshot illustrations", a
 test("display settings persist the selected background color", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Display settings" }).click();
+  await page.locator("#settingsForm select[name='theme']").selectOption("dark");
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect.poll(() => page.locator("body").evaluate((body) => getComputedStyle(body).getPropertyValue("--canvas").trim())).toBe("#1a1a1a");
+  await page.getByRole("button", { name: "Display settings" }).click();
   await page.locator("#setting-background").evaluate((input) => {
     input.value = "#fedcba";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect.poll(() => page.locator("body").evaluate((body) => getComputedStyle(body).getPropertyValue("--canvas").trim())).toBe("#fedcba");
