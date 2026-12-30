@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>Stocktake — Inventory audit workbench</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --accent: #176b52;
+      --accent-soft: #e8f3ee;
+      --ink: #182522;
+      --muted: #75817d;
+      --line: #e7ebe8;
+      --canvas: #f4f6f5;
+      --panel: #fff;
+      --sidebar: #fcfdfc;
+      --danger: #b94c45;
+      --warning: #a36a17;
+      --shadow: 0 12px 34px rgba(24, 37, 34, .08);
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 28%, transparent); outline-offset: 2px;
+    }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 25px 16px 16px; display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid var(--line); }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 2px 8px 28px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: white; background: var(--accent); }
+    .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -.45px; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: .02em; }
+    .nav-label { padding: 0 11px 9px; color: #96a09c; text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 700; }
+    .nav { display: grid; gap: 4px; }
+    .nav-button { width: 100%; border: 0; border-radius: 9px; padding: 10px 11px; display: flex; align-items: center; gap: 11px; color: #596560; text-align: left; background: transparent; }
+    .nav-button:hover { background: #f1f5f2; color: var(--ink); }
+    .nav-button.active { color: var(--accent); background: var(--accent-soft); font-weight: 650; }
+    .nav-button .icon { width: 18px; height: 18px; }
+    .nav-count { margin-left: auto; border-radius: 20px; padding: 2px 7px; color: var(--warning); background: #fbf1df; font-size: 11px; }
+    .sidebar-bottom { margin-top: auto; }
+    .privacy-card { margin: 10px 3px 14px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .privacy-title { display: flex; gap: 7px; align-items: center; font-size: 12px; font-weight: 650; }
+    .privacy-card p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .user-chip { display: flex; align-items: center; gap: 9px; padding: 11px 8px 3px; border-top: 1px solid var(--line); }
+    .avatar { width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); font-size: 12px; font-weight: 700; }
+    .user-label { font-size: 12px; font-weight: 650; }
+    .user-caption { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .main { min-width: 0; }
+    .topbar { height: 68px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.75); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-button { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: #5d6964; background: var(--panel); }
+    .icon-button:hover, .secondary:hover { border-color: #c7d1cc; background: #f8faf9; }
+    .content { max-width: 1480px; margin: 0 auto; padding: 31px 34px 60px; zoom: var(--zoom, 1); }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    h1 { margin: 7px 0 6px; font-size: 26px; letter-spacing: -.8px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .button { min-height: 37px; padding: 0 13px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 8px; font-size: 12px; font-weight: 650; }
+    .primary { color: white; background: var(--accent); box-shadow: 0 2px 5px color-mix(in srgb, var(--accent) 20%, transparent); }
+    .primary:hover { filter: brightness(.95); }
+    .secondary { border-color: var(--line); color: #45514c; background: var(--panel); }
+    .quiet { border-color: transparent; color: var(--accent); background: transparent; }
+    .button svg { width: 15px; height: 15px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 17px; }
+    .card { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 2px 8px rgba(24,37,34,.025); }
+    .kpi { padding: 17px 18px 16px; }
+    .kpi-label { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+    .kpi-icon { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; color: var(--accent); background: var(--accent-soft); }
+    .kpi-icon.warn { color: var(--warning); background: #fbf1df; }
+    .kpi-icon .icon { width: 15px; height: 15px; }
+    .kpi-value { margin-top: 11px; font-size: 25px; font-weight: 720; letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
+    .kpi-foot { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .dashboard-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 15px; margin-bottom: 17px; }
+    .section-card { min-width: 0; padding: 19px 20px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .section-title { margin: 0; font-size: 14px; letter-spacing: -.15px; }
+    .section-meta { color: var(--muted); font-size: 11px; }
+    .category-bars { display: grid; gap: 15px; }
+    .bar-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 12px; }
+    .bar-top span:last-child { color: #606d67; font-variant-numeric: tabular-nums; }
+    .bar-track { height: 7px; overflow: hidden; border-radius: 20px; background: #eef1ef; }
+    .bar-fill { height: 100%; min-width: 2px; border-radius: 20px; background: var(--accent); }
+    .risk-list { display: grid; }
+    .risk-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f0f2f1; }
+    .risk-row:last-child { border-bottom: 0; }
+    .risk-dot { width: 8px; height: 8px; border-radius: 50%; background: #d48b32; }
+    .risk-dot.high { background: #c35b50; }
+    .risk-copy { min-width: 0; flex: 1; }
+    .risk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 620; }
+    .risk-desc { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .risk-value { color: #46534d; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .table-card { overflow: hidden; }
+    .table-toolbar { min-height: 62px; padding: 12px 17px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+    .table-toolbar-title { font-size: 14px; font-weight: 680; }
+    .toolbar-controls { display: flex; align-items: center; gap: 8px; }
+    .search { position: relative; }
+    .search .icon { position: absolute; top: 9px; left: 10px; width: 15px; height: 15px; color: #89938e; pointer-events: none; }
+    .search input, .select-control { height: 34px; border: 1px solid var(--line); border-radius: 7px; color: #39443f; background: var(--panel); font-size: 11px; }
+    .search input { width: 190px; padding: 0 10px 0 31px; }
+    .select-control { max-width: 170px; padding: 0 25px 0 9px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { padding: 11px 14px; color: #808b85; background: #fbfcfb; font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; }
+    td { padding: 13px 14px; border-top: 1px solid #f0f2f1; font-size: 11px; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #f9fbfa; }
+    .item-primary { font-size: 11px; font-weight: 650; }
+    .item-secondary { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .number { font-variant-numeric: tabular-nums; text-align: right; }
+    th.number { text-align: right; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 20px; font-size: 10px; font-weight: 650; }
+    .badge.ok { color: #267452; background: #eaf5ee; }
+    .badge.medium { color: #92611a; background: #fbf1df; }
+    .badge.high { color: #a24440; background: #fbebea; }
+    .badge.neutral { color: #64716a; background: #eff2f0; }
+    .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .empty { padding: 45px 20px; color: var(--muted); text-align: center; font-size: 12px; }
+    .obs-grid { display: grid; gap: 12px; }
+    .observation { padding: 17px 18px; }
+    .observation-head { display: flex; align-items: flex-start; gap: 12px; }
+    .observation-main { min-width: 0; flex: 1; }
+    .observation-title { margin: 0; font-size: 13px; font-weight: 680; }
+    .observation-sub { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .flag-list { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .observation-detail { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .detail-label { color: var(--muted); font-size: 10px; }
+    .detail-value { margin-top: 5px; color: #36423d; font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
+    .observation-actions { display: flex; gap: 7px; }
+    .small-button { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: #58645e; background: white; font-size: 10px; font-weight: 600; }
+    .help-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 17px; }
+    .help-nav { padding: 9px; align-self: start; }
+    .help-nav button { width: 100%; border: 0; border-radius: 7px; padding: 9px; color: #596560; background: transparent; text-align: left; font-size: 11px; }
+    .help-nav button.active { color: var(--accent); background: var(--accent-soft); font-weight: 650; }
+    .help-copy { padding: 21px; }
+    .help-copy h2 { font-size: 16px; margin: 0 0 11px; }
+    .help-copy h3 { margin: 22px 0 7px; font-size: 12px; }
+    .help-copy p, .help-copy li { color: #606d67; font-size: 12px; line-height: 1.7; }
+    .help-copy ul { padding-left: 19px; }
+    .shortcut { display: inline-block; min-width: 34px; padding: 3px 6px; border: 1px solid #dce2de; border-radius: 5px; color: #55615b; background: #fafbfa; text-align: center; font-size: 10px; }
+    .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(19,30,26,.38); backdrop-filter: blur(3px); }
+    .dialog { width: min(610px, 100%); max-height: min(90vh, 850px); overflow: auto; border: 1px solid rgba(255,255,255,.6); border-radius: 15px; background: var(--panel); box-shadow: var(--shadow); }
+    .dialog-head { position: sticky; top: 0; z-index: 1; padding: 19px 21px 14px; display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .dialog-head h2 { margin: 0; font-size: 16px; }
+    .dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .dialog-body { padding: 19px 21px 21px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { display: grid; gap: 6px; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label { color: #53605a; font-size: 10px; font-weight: 650; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid #dfe5e1; border-radius: 7px; color: var(--ink); background: var(--panel); font-size: 11px; }
+    .field textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+    .form-note { margin: 13px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .dialog-footer { padding-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+    .detail-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 16px 0; }
+    .detail-metric { padding: 11px; border-radius: 8px; background: #f6f8f7; }
+    .detail-metric span { display: block; color: var(--muted); font-size: 10px; }
+    .detail-metric strong { display: block; margin-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 40; max-width: 380px; padding: 12px 15px; border-radius: 9px; color: white; background: #263a33; box-shadow: var(--shadow); font-size: 12px; line-height: 1.5; }
+    .toast.error { background: #9d3934; }
+    .hidden { display: none !important; }
+    body[data-view="compact"] td { padding-top: 8px; padding-bottom: 8px; }
+    body[data-view="free"] .table-card { overflow: visible; }
+    body[data-theme="dark"] {
+      color-scheme: dark; --ink:#e8eeeb; --muted:#9aa8a1; --line:#34423b; --canvas:#18221e; --panel:#202c26; --sidebar:#1c2722;
+      --accent-soft:#29463a; --shadow:0 12px 34px rgba(0,0,0,.26);
+    }
+    body[data-theme="dark"] .topbar { background: rgba(32,44,38,.85); }
+    body[data-theme="dark"] .privacy-card, body[data-theme="dark"] .secondary, body[data-theme="dark"] .icon-button,
+    body[data-theme="dark"] .small-button { color: var(--ink); background: var(--panel); border-color: var(--line); }
+    body[data-theme="dark"] th, body[data-theme="dark"] .detail-metric, body[data-theme="dark"] .help-nav button.active { background: #26332c; }
+    body[data-theme="dark"] td, body[data-theme="dark"] .risk-row, body[data-theme="dark"] .observation-detail { border-color: var(--line); }
+    body[data-theme="dark"] tbody tr:hover, body[data-theme="dark"] .nav-button:hover { background: #28362f; }
+    body[data-theme="dark"] .bar-track { background: #35433b; }
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 210px minmax(0,1fr); }
+      .content { padding: 26px 22px 45px; }
+      .topbar { padding: 0 22px; }
+      .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 740px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; z-index: 10; bottom: 0; top: auto; width: 100%; height: auto; padding: 7px 7px max(7px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-right: 0; }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .nav { grid-template-columns: repeat(4, 1fr); gap: 2px; }
+      .nav-button { justify-content: center; flex-direction: column; gap: 3px; padding: 7px 3px; font-size: 9px; }
+      .nav-count { position: absolute; margin: -21px 0 0 28px; padding: 1px 5px; }
+      .topbar { height: 55px; padding: 0 15px; }
+      .content { padding: 22px 14px 88px; }
+      .page-heading { flex-direction: column; }
+      .page-heading .actions { width: 100%; }
+      .page-heading .button { flex: 1; }
+      h1 { font-size: 23px; }
+      .kpis { gap: 9px; }
+      .kpi { padding: 13px; }
+      .kpi-value { font-size: 21px; }
+      .section-card { padding: 15px; }
+      .table-toolbar { align-items: flex-start; flex-direction: column; }
+      .toolbar-controls { width: 100%; }
+      .search { flex: 1; }
+      .search input { width: 100%; }
+      .help-layout { grid-template-columns: 1fr; }
+      .help-nav { display: flex; overflow: auto; }
+      .help-nav button { width: auto; flex: 0 0 auto; }
+      .observation-detail { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.wide { grid-column: auto; }
+      .detail-metrics { grid-template-columns: 1fr 1fr; }
+      .top-actions .hide-small { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z"/><path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21M7.7 5.3l8.5 4.5"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0v2H9v-2ZM8.5 12h7M8.5 16h7"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.4 1.9c-1.2 1.1-1.9 1.4-1.9 3.1M12 17.5h.01"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.3 1-1.4 2.4-1.6-.7a8 8 0 0 1-1.8 1l-.3 1.7h-2.8l-.3-1.7a8 8 0 0 1-1.8-1l-1.6.7-1.4-2.4 1.3-1A8 8 0 0 1 8.8 13l-1.7-.6v-2.8l1.7-.3a8 8 0 0 1 .9-1.8L9 5.9l2.4-1.4 1 1.3a8 8 0 0 1 2-.1l1.1-1.3 2.4 1.4-.7 1.6a8 8 0 0 1 1 1.8l1.7.3v2.8l-1.7.6a8 8 0 0 1-.8 2.1Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9M15 6h6v6"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v5c0 1.7 2.7 3 6 3 .7 0 1.4-.1 2-.2M3 11v5c0 1.7 2.7 3 6 3 .8 0 1.6-.1 2.3-.3M15 11c3.3 0 6 1.3 6 3s-2.7 3-6 3-6-1.3-6-3 2.7-3 6-3Z"/><path d="M9 14v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.3 4.2-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-2.8l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-box"/></svg></div>
+        <div><div class="brand-name">Stocktake</div><div class="brand-sub">INVENTORY AUDIT WORKSPACE</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-button active" data-view="dashboard"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-grid"/></svg>Overview</button>
+        <button class="nav-button" data-view="inventory"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-box"/></svg>Inventory</button>
+        <button class="nav-button" data-view="observations"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-clipboard"/></svg>Observations<span class="nav-count" id="navCount">0</span></button>
+        <button class="nav-button" data-view="help"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-help"/></svg>Help &amp; guide</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card">
+          <div class="privacy-title"><svg class="icon" width="14" height="14" fill="none" stroke="var(--accent)" stroke-width="1.8"><use href="#i-shield"/></svg>Private by design</div>
+          <p>Your working data stays in this browser. Export a copy before clearing browser storage.</p>
+        </div>
+        <div class="user-chip"><div class="avatar">AU</div><div><div class="user-label">Audit workspace</div><div class="user-caption">Local session · Draft analysis</div></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">Engagement <span aria-hidden="true">/</span> <strong id="breadcrumb">Overview</strong></div>
+        <div class="top-actions">
+          <button class="icon-button hide-small" id="templateButton" title="Download CSV template" aria-label="Download CSV template"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-download"/></svg></button>
+          <button class="icon-button" id="settingsButton" title="Display settings" aria-label="Display settings"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-settings"/></svg></button>
+          <button class="icon-button" id="topHelpButton" title="Help" aria-label="Help"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-help"/></svg></button>
+        </div>
+      </header>
+      <div id="content" class="content"></div>
+    </main>
+  </div>
+  <input id="fileInput" class="hidden" type="file" accept=".csv,text/csv">
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="audit.js"></script>
+  <script>
+    "use strict";
+    const STORAGE_KEY = "stocktake.audit.v1";
+    const SAMPLE_ITEMS = [
+      { sku: "EL-2048", description: "Wireless barcode scanner", category: "Electronics", location: "Warehouse A", supplier: "Northstar Supply", quantity: 42, unitCost: 68.5, nrvPerUnit: 82, openingQuantity: 38, openingValue: 2603, cogs: 1240, ageDays: 68, physicalQuantity: 42 },
+      { sku: "EL-2091", description: "Compact label printer", category: "Electronics", location: "Warehouse A", supplier: "Northstar Supply", quantity: 16, unitCost: 114, nrvPerUnit: 96, openingQuantity: 21, openingValue: 2394, cogs: 870, ageDays: 224, physicalQuantity: 15 },
+      { sku: "OF-1103", description: "A4 recycled paper (box)", category: "Office supplies", location: "Warehouse B", supplier: "Greenleaf Paper", quantity: 185, unitCost: 23.75, nrvPerUnit: 29, openingQuantity: 162, openingValue: 3847.5, cogs: 3210, ageDays: 31, physicalQuantity: 185 },
+      { sku: "OF-1158", description: "Ergonomic desk chair", category: "Office supplies", location: "Showroom", supplier: "Forma Office", quantity: 7, unitCost: 286, nrvPerUnit: 315, openingQuantity: 10, openingValue: 2860, cogs: 858, ageDays: 146, physicalQuantity: 7 },
+      { sku: "HW-3302", description: "Stainless fastener kit", category: "Hardware", location: "Warehouse C", supplier: "Pioneer Components", quantity: 93, unitCost: 8.4, nrvPerUnit: 8.4, openingQuantity: 110, openingValue: 924, cogs: 670, ageDays: 403, physicalQuantity: 93 },
+      { sku: "HW-3380", description: "Industrial safety gloves", category: "Hardware", location: "Warehouse C", supplier: "Pioneer Components", quantity: -3, unitCost: 12.2, nrvPerUnit: 17, openingQuantity: 14, openingValue: 170.8, cogs: 260, ageDays: 12, physicalQuantity: 0 },
+      { sku: "PK-4105", description: "Reinforced shipping carton", category: "Packaging", location: "Warehouse B", supplier: "Box & Co.", quantity: 240, unitCost: 2.15, nrvPerUnit: 2.9, openingQuantity: 185, openingValue: 397.75, cogs: 310, ageDays: 75, physicalQuantity: 240 },
+    ];
+    let appState = loadState();
+    let activeView = "dashboard";
+    let searchText = "";
+    let categoryFilter = "all";
+    let reviewFilter = "all";
+    let helpTopic = "getting-started";
+    let toastTimer;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { items: SAMPLE_ITEMS.map((item) => ({ ...item })), clarifications: {}, settings: { theme: "light", accent: "#176b52", zoom: 100, density: "normal" } };
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved.items) || !saved.clarifications || !saved.settings) throw new Error("Saved workspace data is incomplete.");
+        return saved;
+      } catch (error) {
+        setTimeout(() => notify(`Could not load saved workspace: ${error.message}`, true), 0);
+        return { items: SAMPLE_ITEMS.map((item) => ({ ...item })), clarifications: {}, settings: { theme: "light", accent: "#176b52", zoom: 100, density: "normal" } };
+      }
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (error) {
+        notify(`Could not save changes in this browser: ${error.message}`, true);
+      }
+    }
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    }
+    function icon(id, extra = "") {
+      return `<svg class="icon ${extra}" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="#i-${id}"></use></svg>`;
+    }
+    function money(value) {
+      if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+      return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+    }
+    function preciseMoney(value) {
+      if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+      return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+    }
+    function quantity(value) {
+      return value === null || value === undefined ? "—" : new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
+    }
+    function notify(message, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 4500);
+    }
+    function setView(view) {
+      activeView = view;
+      document.querySelectorAll(".nav-button").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
+      const titles = { dashboard: "Overview", inventory: "Inventory", observations: "Observations", help: "Help & guide" };
+      document.getElementById("breadcrumb").textContent = titles[view];
+      render();
+    }
+    function applySettings() {
+      document.body.dataset.theme = appState.settings.theme || "light";
+      document.body.dataset.view = appState.settings.density || "normal";
+      document.documentElement.style.setProperty("--accent", appState.settings.accent || "#176b52");
+      document.documentElement.style.setProperty("--accent-soft", `${appState.settings.accent || "#176b52"}20`);
+      document.documentElement.style.setProperty("--zoom", String((appState.settings.zoom || 100) / 100));
+    }
+    function getPortfolio() {
+      return AuditCore.analyzePortfolio(appState.items);
+    }
+    function allFlags() {
+      return getPortfolio().lines.flatMap(({ item, metrics }) => metrics.flags.map((flag) => ({ ...flag, item, metrics })));
+    }
+    function riskBadge(flags) {
+      if (!flags.length) return '<span class="badge ok"><span class="badge-dot"></span>Within checks</span>';
+      const severity = flags.some((flag) => flag.severity === "high") ? "high" : "medium";
+      const label = flags.length === 1 ? flags[0].label : `${flags.length} review points`;
+      return `<span class="badge ${severity}"><span class="badge-dot"></span>${escapeHTML(label)}</span>`;
+    }
+    function pageHeading(eyebrow, title, subtitle, buttons = "") {
+      return `<div class="page-heading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div><div class="actions">${buttons}</div></div>`;
+    }
+    function render() {
+      applySettings();
+      document.getElementById("navCount").textContent = String(allFlags().length);
+      const content = document.getElementById("content");
+      if (activeView === "dashboard") content.innerHTML = renderDashboard();
+      else if (activeView === "inventory") content.innerHTML = renderInventory();
+      else if (activeView === "observations") content.innerHTML = renderObservations();
+      else content.innerHTML = renderHelp();
+      bindContentEvents();
+    }
+    function renderDashboard() {
+      const portfolio = getPortfolio();
+      const flags = allFlags();
+      const highFlags = flags.filter((flag) => flag.severity === "high");
+      const categoryTotals = new Map();
+      portfolio.lines.forEach(({ item, metrics }) => categoryTotals.set(item.category, (categoryTotals.get(item.category) || 0) + metrics.value));
+      const categories = [...categoryTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxCategory = Math.max(1, ...categories.map((entry) => Math.abs(entry[1])));
+      const latestFlags = flags.slice(0, 4);
+      const buttons = `<button class="button secondary" data-action="template">${icon("download")}Template</button><button class="button primary" data-action="import">${icon("upload")}Import CSV</button>`;
+      return `${pageHeading("Inventory review", "Good morning, auditor", "A clear view of stock value, review signals, and client follow-up.", buttons)}
+        <section class="kpis" aria-label="Inventory summary">
+          <article class="card kpi"><div class="kpi-label">Closing stock value<span class="kpi-icon">${icon("coins")}</span></div><div class="kpi-value">${money(portfolio.closingValue)}</div><div class="kpi-foot">${portfolio.totalItems} stock lines at reported unit cost</div></article>
+          <article class="card kpi"><div class="kpi-label">Potential NRV write-down<span class="kpi-icon warn">${icon("trend")}</span></div><div class="kpi-value">${money(portfolio.potentialWriteDown)}</div><div class="kpi-foot">Indicative · before client explanation</div></article>
+          <article class="card kpi"><div class="kpi-label">Items to review<span class="kpi-icon warn">${icon("alert")}</span></div><div class="kpi-value">${flags.length}</div><div class="kpi-foot">${highFlags.length} high-priority signal${highFlags.length === 1 ? "" : "s"} across ${portfolio.flaggedCount} item${portfolio.flaggedCount === 1 ? "" : "s"}</div></article>
+          <article class="card kpi"><div class="kpi-label">Inventory turnover<span class="kpi-icon">${icon("clock")}</span></div><div class="kpi-value">${portfolio.turnover === null ? "—" : `${portfolio.turnover.toFixed(1)}×`}</div><div class="kpi-foot">${portfolio.turnover === null ? "Provide opening value and COGS to calculate" : "COGS ÷ average inventory value"}</div></article>
+        </section>
+        <section class="dashboard-grid">
+          <article class="card section-card"><div class="section-head"><h2 class="section-title">Stock value by category</h2><span class="section-meta">Closing value · USD</span></div>
+            ${categories.length ? `<div class="category-bars">${categories.map(([name, value]) => `<div><div class="bar-top"><span>${escapeHTML(name)}</span><span>${money(value)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.abs(value) / maxCategory * 100)}%"></div></div></div>`).join("")}</div>` : '<div class="empty">Import an inventory listing to see category values.</div>'}
+          </article>
+          <article class="card section-card"><div class="section-head"><h2 class="section-title">Latest review signals</h2><button class="button quiet" data-action="view-observations">View all →</button></div>
+            ${latestFlags.length ? `<div class="risk-list">${latestFlags.map(({ item, metrics, label, severity }) => `<div class="risk-row"><span class="risk-dot ${severity === "high" ? "high" : ""}"></span><div class="risk-copy"><div class="risk-name">${escapeHTML(item.sku)} · ${escapeHTML(item.description)}</div><div class="risk-desc">${escapeHTML(label)}</div></div><div class="risk-value">${metrics.writeDown > 0 ? money(metrics.writeDown) : ""}</div></div>`).join("")}</div>` : '<div class="empty">No review signals in the current listing.</div>'}
+          </article>
+        </section>
+        ${renderInventoryTable(true)}
+        <p class="form-note">Screening indicators only. Amounts are in USD by display convention; enter source data in one consistent currency. See methodology in Help.</p>`;
+    }
+    function filteredLines() {
+      let lines = getPortfolio().lines;
+      if (categoryFilter !== "all") lines = lines.filter(({ item }) => item.category === categoryFilter);
+      if (reviewFilter === "review") lines = lines.filter(({ metrics }) => metrics.flags.length > 0);
+      if (reviewFilter === "clear") lines = lines.filter(({ metrics }) => metrics.flags.length === 0);
+      const query = searchText.toLowerCase().trim();
+      if (query) lines = lines.filter(({ item }) => [item.sku, item.description, item.category, item.location, item.supplier].join(" ").toLowerCase().includes(query));
+      return lines;
+    }
+    function renderInventoryTable(compact = false) {
+      const categories = [...new Set(appState.items.map((item) => item.category))].sort();
+      const lines = (compact ? getPortfolio().lines.slice(0, 5) : filteredLines());
+      return `<section class="card table-card">
+        <div class="table-toolbar"><div class="table-toolbar-title">${compact ? "Inventory at a glance" : "Inventory listing"} <span class="section-meta">· ${compact ? appState.items.length : lines.length} item${appState.items.length === 1 ? "" : "s"}</span></div>
+          ${compact ? '<button class="button quiet" data-action="view-inventory">Open inventory →</button>' : `<div class="toolbar-controls"><label class="search">${icon("search")}<input id="searchInput" type="search" value="${escapeHTML(searchText)}" placeholder="Search SKU, item, supplier…" aria-label="Search inventory"></label><select id="categoryFilter" class="select-control" aria-label="Filter category"><option value="all">All categories</option>${categories.map((category) => `<option value="${escapeHTML(category)}" ${categoryFilter === category ? "selected" : ""}>${escapeHTML(category)}</option>`).join("")}</select><select id="reviewFilter" class="select-control" aria-label="Filter review status"><option value="all" ${reviewFilter === "all" ? "selected" : ""}>All status</option><option value="review" ${reviewFilter === "review" ? "selected" : ""}>Needs review</option><option value="clear" ${reviewFilter === "clear" ? "selected" : ""}>No flags</option></select><button class="button secondary" data-action="export-inventory">${icon("download")}<span class="hide-small">Export</span></button></div>`}
+        </div><div class="table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th class="number">Qty on hand</th><th class="number">Unit cost</th><th class="number">Stock value</th><th class="number">Potential NRV</th><th>Review</th></tr></thead><tbody>
+        ${lines.length ? lines.map(({ item, metrics }) => `<tr data-action="item-detail" data-sku="${escapeHTML(item.sku)}"><td><div class="item-primary">${escapeHTML(item.sku)}</div><div class="item-secondary">${escapeHTML(item.description)}</div></td><td>${escapeHTML(item.category)}</td><td class="number">${quantity(item.quantity)}</td><td class="number">${preciseMoney(item.unitCost)}</td><td class="number">${preciseMoney(metrics.value)}</td><td class="number">${metrics.writeDown > 0 ? preciseMoney(metrics.writeDown) : "—"}</td><td>${riskBadge(metrics.flags)}</td></tr>`).join("") : '<tr><td colspan="7" class="empty">No items match these filters.</td></tr>'}
+        </tbody></table></div></section>`;
+    }
+    function observationRows() {
+      return allFlags().map((flag) => {
+        const clarification = appState.clarifications[flag.item.sku] || {};
+        return { ...flag, clarification };
+      });
+    }
+    function renderInventory() {
+      const buttons = `<button class="button secondary" data-action="template">${icon("download")}Template</button><button class="button secondary" data-action="add-item">${icon("plus")}Add item</button><button class="button primary" data-action="import">${icon("upload")}Import CSV</button>`;
+      return `${pageHeading("Stock records", "Inventory listing", "Search, review, and update the client stock data used in this analysis.", buttons)}${renderInventoryTable()}`;
+    }
+    function renderObservations() {
+      const rows = observationRows();
+      const buttons = `<button class="button secondary" data-action="export-observations">${icon("download")}Export observations</button>`;
+      const cards = rows.map(({ item, metrics, label, severity, clarification }) => {
+        const allItemFlags = metrics.flags;
+        const status = clarification.status || "open";
+        const statusLabels = { open: "Open", responded: "Client responded", cleared: "Cleared" };
+        return `<article class="card observation"><div class="observation-head"><div class="observation-main"><h2 class="observation-title">${escapeHTML(item.sku)} · ${escapeHTML(item.description)}</h2><div class="observation-sub">${escapeHTML(item.category)}${item.location ? ` · ${escapeHTML(item.location)}` : ""} · Stock value ${preciseMoney(metrics.value)}</div><div class="flag-list">${allItemFlags.map((flag) => `<span class="badge ${flag.severity}">${escapeHTML(flag.label)}</span>`).join("")}</div></div><div class="observation-actions"><span class="badge ${status === "cleared" ? "ok" : status === "responded" ? "neutral" : severity}">${statusLabels[status] || "Open"}</span><button class="small-button" data-action="edit-clarification" data-sku="${escapeHTML(item.sku)}">Update</button></div></div><div class="observation-detail"><div><div class="detail-label">Audit follow-up</div><div class="detail-value">${escapeHTML(allItemFlags.map((flag) => flag.label).join("; "))}</div></div><div><div class="detail-label">Client response / auditor note</div><div class="detail-value">${escapeHTML(clarification.note || "No response recorded yet.")}</div></div></div></article>`;
+      }).join("");
+      return `${pageHeading("Client follow-up", "Observation sheet", "Record the client's explanation and track how each flagged item is resolved.", buttons)}
+        ${rows.length ? `<div class="obs-grid">${cards}</div>` : '<section class="card empty">No flagged items. Import data or review the inventory listing to begin.</section>'}
+        <p class="form-note">Observations are generated from the current item data. A cleared status records your conclusion; it does not remove the underlying review signal.</p>`;
+    }
+    function renderHelp() {
+      const topics = [
+        ["getting-started", "Getting started"],
+        ["importing", "Importing data"],
+        ["methodology", "Analysis methodology"],
+        ["clarifications", "Client clarifications"],
+        ["shortcuts", "Shortcuts & display"],
+      ];
+      const body = {
+        "getting-started": `<h2>Start an inventory review</h2><p>Stocktake helps organize a first-pass, item-level review of a client inventory listing. Begin with the included illustrative data, download the CSV template, or import a client stock file.</p><h3>Suggested workflow</h3><ol><li>Preserve the original client file and confirm its period, completeness, currency, and source.</li><li>Import the stock listing and inspect any review signals against source evidence.</li><li>Record client explanations in the observation sheet; keep the underlying support with the engagement file.</li><li>Export the listing and observations for further audit procedures and reporting.</li></ol><p><strong>Important:</strong> this is a preparation aid, not an audit opinion or a substitute for professional judgment.</p>`,
+        importing: `<h2>Import a stock listing</h2><p>Choose <strong>Import CSV</strong> or download the template. Required columns are SKU, description, quantity, and unit cost. Optional columns include NRV per unit, opening inventory value, opening quantity, COGS, stock age, physical count quantity, category, location, and supplier.</p><p>Column names are case-insensitive and common aliases are recognized. Quoted fields can contain commas and line breaks. Invalid required values reject the whole file; fix the source or template and import again. A matching SKU updates the existing row; other SKUs are added.</p><p>Use one consistent currency and numeric convention. Export a backup before replacing browser data or moving to another device.</p>`,
+        methodology: `<h2>What the checks calculate</h2><ul><li><strong>Closing stock value:</strong> quantity on hand × reported unit cost.</li><li><strong>Potential NRV write-down:</strong> max(0, quantity × unit cost − quantity × NRV per unit), for positive quantities.</li><li><strong>Inventory turnover:</strong> total provided COGS ÷ average opening and closing inventory value, only when opening values and COGS are available for the listing.</li><li><strong>Days in inventory:</strong> 365 ÷ turnover, at item level when item COGS and opening value are available.</li><li><strong>Review signals:</strong> negative stock, NRV below cost, age of 180 days or more, and a non-zero physical-count variance.</li></ul><p>Opening value may be entered directly; if only opening quantity is supplied, the app estimates opening value using closing unit cost. Review the assumptions. The checks do not determine whether NRV is supportable, whether items are obsolete, or whether a write-down is required under the applicable accounting framework.</p><p>Amounts are displayed using a USD formatting convention. The source currency is not inferred or converted.</p>`,
+        clarifications: `<h2>Clarification and resolution log</h2><p>Open an observation and select <strong>Update</strong> to record a client response or auditor note and set its status to Open, Client responded, or Cleared. Notes are linked to the item SKU and saved in this browser.</p><p>Keep dated client correspondence, valuation support, count records, and other evidence in the engagement's approved file system. The app is not a document repository; changing an SKU may require re-linking its clarification.</p><p>Export observations as CSV to share or continue the review. A cleared status is a reviewer-recorded outcome; it does not suppress a current flag.</p>`,
+        shortcuts: `<h2>Keyboard shortcuts & display</h2><ul><li><span class="shortcut">/</span> Focus inventory search.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">O</span> Import a CSV listing.</li><li><span class="shortcut">Ctrl</span> + <span class="shortcut">E</span> Export the current inventory listing.</li><li><span class="shortcut">?</span> Open this guide.</li><li><span class="shortcut">Esc</span> Close the open dialog.</li></ul><p>Use the display settings to adjust zoom, accent color, light/dark theme, and Normal/Compact/Free table view. These settings are saved locally.</p>`,
+      };
+      return `${pageHeading("Support", "Help & user guide", "Practical guidance for preparing and reviewing an inventory audit listing.")}<div class="help-layout"><nav class="card help-nav" aria-label="Help topics">${topics.map(([id, label]) => `<button data-action="help-topic" data-topic="${id}" class="${helpTopic === id ? "active" : ""}">${label}</button>`).join("")}</nav><article class="card help-copy">${body[helpTopic] || body["getting-started"]}</article></div>`;
+    }
+    function openModal(title, subtitle, body) {
+      document.getElementById("modalRoot").innerHTML = `<div class="overlay" data-action="overlay-close"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><header class="dialog-head"><div><h2 id="dialogTitle">${title}</h2><p>${subtitle || ""}</p></div><button class="icon-button" data-action="close-modal" aria-label="Close dialog">${icon("close")}</button></header><div class="dialog-body">${body}</div></section></div>`;
+      document.querySelector(".overlay").addEventListener("click", (event) => {
+        if (event.target.classList.contains("overlay")) closeModal();
+      });
+      document.querySelector(".dialog").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-action]");
+        if (button?.dataset.action === "close-modal") closeModal();
+      });
+      const first = document.querySelector(".dialog input, .dialog select, .dialog textarea, .dialog button");
+      if (first) first.focus();
+    }
+    function closeModal() {
+      document.getElementById("modalRoot").innerHTML = "";
+    }
+    function field(label, name, value, options = {}) {
+      const required = options.required ? "required" : "";
+      const step = options.step ? `step="${options.step}"` : "";
+      const type = options.type || "text";
+      const wide = options.wide ? "wide" : "";
+      return `<div class="field ${wide}"><label for="field-${name}">${label}${options.required ? " *" : ""}</label><input id="field-${name}" name="${name}" type="${type}" value="${escapeHTML(value ?? "")}" ${step} ${required}></div>`;
+    }
+    function openItemForm(sku = "") {
+      const item = appState.items.find((entry) => entry.sku === sku);
+      const editing = Boolean(item);
+      const current = item || { sku: "", description: "", category: "", location: "", supplier: "", quantity: "", unitCost: "", nrvPerUnit: "", openingQuantity: "", openingValue: "", cogs: "", ageDays: "", physicalQuantity: "" };
+      const clarification = appState.clarifications[current.sku] || { note: "", status: "open" };
+      const body = `<form id="itemForm"><div class="form-grid">
+        ${field("SKU", "sku", current.sku, { required: true })}${field("Description", "description", current.description, { required: true, wide: true })}
+        ${field("Category", "category", current.category)}${field("Location", "location", current.location)}
+        ${field("Quantity on hand", "quantity", current.quantity, { required: true, type: "number", step: "any" })}${field("Unit cost", "unitCost", current.unitCost, { required: true, type: "number", step: "any" })}
+        ${field("NRV per unit", "nrvPerUnit", current.nrvPerUnit, { type: "number", step: "any" })}${field("Opening quantity", "openingQuantity", current.openingQuantity, { type: "number", step: "any" })}
+        ${field("Opening inventory value", "openingValue", current.openingValue, { type: "number", step: "any" })}${field("Period COGS", "cogs", current.cogs, { type: "number", step: "any" })}
+        ${field("Age in days", "ageDays", current.ageDays, { type: "number", step: "any" })}${field("Physical count quantity", "physicalQuantity", current.physicalQuantity, { type: "number", step: "any" })}
+        ${field("Supplier", "supplier", current.supplier, { wide: true })}
+        <div class="field wide"><label for="field-note">Client response / auditor note</label><textarea id="field-note" name="note" placeholder="Record the client's explanation or follow-up…">${escapeHTML(clarification.note)}</textarea></div>
+        <div class="field"><label for="field-status">Observation status</label><select id="field-status" name="status"><option value="open" ${clarification.status === "open" ? "selected" : ""}>Open</option><option value="responded" ${clarification.status === "responded" ? "selected" : ""}>Client responded</option><option value="cleared" ${clarification.status === "cleared" ? "selected" : ""}>Cleared</option></select></div>
+      </div><p class="form-note">An opening value entered directly takes precedence over an estimate from opening quantity × closing unit cost. Numeric amounts should use one consistent source currency.</p><div class="dialog-footer"><button type="button" class="button secondary" data-action="close-modal">Cancel</button><button type="submit" class="button primary">Save ${editing ? "changes" : "item"}</button></div></form>`;
+      openModal(editing ? "Update inventory item" : "Add inventory item", editing ? `${item.sku} · Update source values or record a clarification.` : "Enter the item details used in this review.", body);
+      document.getElementById("itemForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const raw = Object.fromEntries(formData.entries());
+        const next = AuditCore.normalizeItem(raw);
+        if (!next.sku || !next.description || next.quantity === null || next.unitCost === null) {
+          notify("SKU, description, quantity, and a valid unit cost are required.", true);
+          return;
+        }
+        const duplicate = appState.items.find((entry) => entry.sku === next.sku && entry.sku !== sku);
+        if (duplicate) {
+          notify(`SKU ${next.sku} already exists. Use that item's edit action instead.`, true);
+          return;
+        }
+        const existingIndex = appState.items.findIndex((entry) => entry.sku === sku);
+        if (existingIndex >= 0) appState.items[existingIndex] = next;
+        else appState.items.push(next);
+        const note = String(raw.note || "").trim();
+        const status = String(raw.status || "open");
+        if (note || status !== "open") appState.clarifications[next.sku] = { note, status };
+        else delete appState.clarifications[next.sku];
+        if (sku && sku !== next.sku && appState.clarifications[sku]) {
+          appState.clarifications[next.sku] = appState.clarifications[sku];
+          delete appState.clarifications[sku];
+        }
+        saveState();
+        closeModal();
+        render();
+        notify("Inventory item saved.");
+      });
+    }
+    function openSettings() {
+      const body = `<form id="settingsForm"><div class="form-grid">
+        <div class="field"><label for="setting-theme">Appearance</label><select id="setting-theme" name="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        <div class="field"><label for="setting-density">Table view</label><select id="setting-density" name="density"><option value="normal">Normal</option><option value="compact">Compact</option><option value="free">Free</option></select></div>
+        <div class="field"><label for="setting-accent">Accent color</label><input id="setting-accent" name="accent" type="color" value="${escapeHTML(appState.settings.accent || "#176b52")}"></div>
+        <div class="field"><label for="setting-zoom">Zoom · <span id="zoomLabel">${appState.settings.zoom || 100}%</span></label><input id="setting-zoom" name="zoom" type="range" min="85" max="120" step="5" value="${appState.settings.zoom || 100}"></div>
+      </div><p class="form-note">Display preferences are saved in this browser. AI/API credentials are not collected or stored by this prototype.</p><div class="dialog-footer"><button type="button" class="button secondary" data-action="close-modal">Cancel</button><button type="submit" class="button primary">Save preferences</button></div></form>`;
+      openModal("Display settings", "Personalize this local workspace.", body);
+      const form = document.getElementById("settingsForm");
+      form.theme.value = appState.settings.theme || "light";
+      form.density.value = appState.settings.density || "normal";
+      form.zoom.addEventListener("input", () => { document.getElementById("zoomLabel").textContent = `${form.zoom.value}%`; });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        appState.settings = { theme: form.theme.value, density: form.density.value, accent: form.accent.value, zoom: Number(form.zoom.value) };
+        saveState();
+        closeModal();
+        render();
+        notify("Display preferences saved.");
+      });
+    }
+    function downloadFile(filename, content, type = "text/csv;charset=utf-8") {
+      const blob = new Blob(["\uFEFF", content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function csvCell(value) {
+      const text = value === null || value === undefined ? "" : String(value);
+      return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+    function exportInventory() {
+      const header = ["sku", "description", "category", "location", "supplier", "quantity", "unit_cost", "nrv_per_unit", "opening_quantity", "opening_inventory_value", "cogs", "age_days", "physical_quantity", "closing_value", "potential_write_down", "review_flags"];
+      const rows = getPortfolio().lines.map(({ item, metrics }) => [
+        item.sku, item.description, item.category, item.location, item.supplier, item.quantity, item.unitCost,
+        item.nrvPerUnit, item.openingQuantity, item.openingValue, item.cogs, item.ageDays, item.physicalQuantity,
+        metrics.value.toFixed(2), (metrics.writeDown || 0).toFixed(2), metrics.flags.map((flag) => flag.label).join("; "),
+      ]);
+      downloadFile("stocktake-inventory.csv", [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n"));
+      notify("Inventory CSV exported.");
+    }
+    function exportObservations() {
+      const header = ["sku", "description", "category", "flag", "severity", "quantity", "unit_cost", "nrv_per_unit", "stock_value", "potential_write_down", "age_days", "physical_quantity", "client_response_or_auditor_note", "status"];
+      const rows = observationRows().map(({ item, metrics, label, severity, clarification }) => [
+        item.sku, item.description, item.category, label, severity, item.quantity, item.unitCost, item.nrvPerUnit,
+        metrics.value.toFixed(2), metrics.writeDown === null ? "" : metrics.writeDown.toFixed(2),
+        item.ageDays, item.physicalQuantity, clarification.note, clarification.status || "open",
+      ]);
+      downloadFile("stocktake-observations.csv", [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n"));
+      notify("Observation CSV exported.");
+    }
+    function downloadTemplate() {
+      const headers = ["sku", "description", "category", "location", "supplier", "quantity", "unit_cost", "nrv_per_unit", "opening_quantity", "opening_inventory_value", "cogs", "age_days", "physical_quantity"];
+      const sample = ["EX-001", "Example stock item", "Category", "Main warehouse", "Example supplier", "12", "10.50", "12.00", "10", "105.00", "80.00", "45", "12"];
+      downloadFile("stocktake-import-template.csv", [headers.join(","), sample.join(",")].join("\r\n"));
+      notify("CSV import template downloaded.");
+    }
+    function importCSV(file) {
+      const reader = new FileReader();
+      reader.onerror = () => notify("Could not read the selected CSV file.", true);
+      reader.onload = () => {
+        try {
+          const imported = AuditCore.parseCSV(reader.result);
+          const existing = new Map(appState.items.map((item, index) => [item.sku.toLowerCase(), index]));
+          let updated = 0;
+          imported.forEach((item) => {
+            const index = existing.get(item.sku.toLowerCase());
+            if (index === undefined) {
+              existing.set(item.sku.toLowerCase(), appState.items.length);
+              appState.items.push(item);
+            } else {
+              appState.items[index] = item;
+              updated += 1;
+            }
+          });
+          saveState();
+          setView("inventory");
+          notify(`Imported ${imported.length} item${imported.length === 1 ? "" : "s"}; ${updated} matching SKU${updated === 1 ? "" : "s"} updated.`);
+        } catch (error) {
+          notify(`Import failed: ${error.message}`, true);
+        }
+      };
+      reader.readAsText(file);
+    }
+    function showItemDetail(sku) {
+      const item = appState.items.find((entry) => entry.sku === sku);
+      if (!item) return;
+      const metrics = AuditCore.analyzeItem(item);
+      const flags = metrics.flags.length ? metrics.flags.map((flag) => `<span class="badge ${flag.severity}">${escapeHTML(flag.label)}</span>`).join(" ") : '<span class="badge ok">No review signals</span>';
+      const body = `<div class="observation-sub">${escapeHTML(item.category)}${item.location ? ` · ${escapeHTML(item.location)}` : ""}${item.supplier ? ` · ${escapeHTML(item.supplier)}` : ""}</div>
+        <div class="detail-metrics"><div class="detail-metric"><span>Closing stock value</span><strong>${preciseMoney(metrics.value)}</strong></div><div class="detail-metric"><span>NRV write-down</span><strong>${metrics.writeDown === null ? "Not assessed" : preciseMoney(metrics.writeDown)}</strong></div><div class="detail-metric"><span>Count variance</span><strong>${quantity(metrics.variance)}</strong></div><div class="detail-metric"><span>Inventory turnover</span><strong>${metrics.turnover === null ? "—" : `${metrics.turnover.toFixed(2)}×`}</strong></div><div class="detail-metric"><span>Days in inventory</span><strong>${metrics.daysInInventory === null ? "—" : `${metrics.daysInInventory.toFixed(0)} days`}</strong></div><div class="detail-metric"><span>Age</span><strong>${item.ageDays === null ? "—" : `${quantity(item.ageDays)} days`}</strong></div></div>
+        <div class="detail-label">Review signals</div><div class="flag-list">${flags}</div><div class="dialog-footer"><button class="button secondary" data-action="close-modal">Close</button><button class="button primary" data-action="edit-item" data-sku="${escapeHTML(item.sku)}">Edit item &amp; clarification</button></div>`;
+      openModal(`${escapeHTML(item.sku)} · ${escapeHTML(item.description)}`, "Item-level screening metrics, based on the reported listing.", body);
+    }
+    function bindContentEvents() {
+      document.getElementById("content").addEventListener("click", (event) => {
+        const target = event.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.dataset.action;
+        if (action === "import") document.getElementById("fileInput").click();
+        else if (action === "template") downloadTemplate();
+        else if (action === "export-inventory") exportInventory();
+        else if (action === "export-observations") exportObservations();
+        else if (action === "view-inventory") setView("inventory");
+        else if (action === "view-observations") setView("observations");
+        else if (action === "add-item") openItemForm();
+        else if (action === "edit-clarification" || action === "edit-item") openItemForm(target.dataset.sku);
+        else if (action === "item-detail") showItemDetail(target.dataset.sku);
+        else if (action === "help-topic") {
+          helpTopic = target.dataset.topic;
+          render();
+        }
+      });
+      const search = document.getElementById("searchInput");
+      if (search) search.addEventListener("input", () => {
+        const cursor = search.selectionStart;
+        searchText = search.value;
+        render();
+        const nextSearch = document.getElementById("searchInput");
+        nextSearch.focus();
+        nextSearch.setSelectionRange(cursor, cursor);
+      });
+      const category = document.getElementById("categoryFilter");
+      if (category) category.addEventListener("change", () => { categoryFilter = category.value; render(); });
+      const review = document.getElementById("reviewFilter");
+      if (review) review.addEventListener("change", () => { reviewFilter = review.value; render(); });
+    }
+    document.querySelectorAll(".nav-button").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
+    document.getElementById("fileInput").addEventListener("change", (event) => {
+      const file = event.target.files?.[0];
+      if (file) importCSV(file);
+      event.target.value = "";
+    });
+    document.getElementById("templateButton").addEventListener("click", downloadTemplate);
+    document.getElementById("settingsButton").addEventListener("click", openSettings);
+    document.getElementById("topHelpButton").addEventListener("click", () => setView("help"));
+    document.addEventListener("keydown", (event) => {
+      const target = event.target;
+      const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
+      if (event.key === "Escape" && document.querySelector(".overlay")) closeModal();
+      if (!isTyping && event.key === "/" && activeView === "inventory") {
+        event.preventDefault();
+        document.getElementById("searchInput")?.focus();
+      }
+      if (!isTyping && event.key === "?") setView("help");
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "o") {
+        event.preventDefault();
+        document.getElementById("fileInput").click();
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "e") {
+        event.preventDefault();
+        exportInventory();
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
